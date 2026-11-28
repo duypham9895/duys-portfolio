@@ -42,14 +42,13 @@ export const resume: ResumeCopy = {
     { label: "+84 963 769 049", href: "tel:+84963769049" },
     { label: "linkedin.com/in/phamanhduy", href: "https://www.linkedin.com/in/phamanhduy" },
     { label: "duypham.me", href: "https://www.duypham.me/cv" },
-    { label: "github.com/duypham9895", href: "https://github.com/duypham9895" },
   ],
   summary:
     "Product Manager with nearly 4 years at Ringkas: engineer first, PM since Aug 2024. Ships B2B Generative AI agents, partner APIs, and digital mortgage lending products from PRD and user stories to production. Lifted OCR success from ~40% to ~89% without a new vendor. Targeting Technical Product Manager roles.",
   roles: [
     {
       scope:
-        "Moved from SWE to PM. Own platform & AI features end to end (PRD, user stories, acceptance criteria, prototyping, delivery, UAT) with Design, Engineering, QA, and Data; report to the Head of Product.",
+        "Own platform & AI (PRD to UAT) with Design, Engineering, QA & Data; report to Head of Product.",
       bullets: [
         "Owned Pillar Portal requirements (PRD to production) for a B2B Generative AI agent platform with prompt governance; powers enterprise tenders and a chat-widget SDK rolling out to a first client.",
         "Traced OCR failures alongside second-vendor work; fixed auth and image-resize bugs with Engineering (~40% to ~89% success, avoiding a vendor) and benchmarked a VLM OCR PoC (−87% cost, +74% latency).",
