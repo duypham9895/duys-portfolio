@@ -54,6 +54,19 @@ export const labs: readonly LabProject[] = [
     accent: "#2f9e8f",
   },
   {
+    name: "Haven",
+    slug: "haven",
+    description:
+      "Tracks verified charity cases from Mái Ấm Gia Đình Việt with AI context summaries and a browser-local private donation ledger.",
+    status: "Live",
+    type: "Charity tracker",
+    tags: ["Charity", "Cloudflare", "D1"],
+    liveUrl: "https://haven.duypham.me",
+    githubUrl: "https://github.com/duypham9895/haven",
+    updatedAt: "2026-11-29",
+    accent: "#2d8a6e",
+  },
+  {
     name: "Easel",
     slug: "easel",
     description:
