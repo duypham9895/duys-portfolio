@@ -31,7 +31,7 @@ const STYLE = `
     color: var(--ink);
     font-family: Arial, Helvetica, sans-serif;
     font-size: 10.5pt;
-    line-height: 1.22;
+    line-height: 1.25;
     font-variant-ligatures: none;
     font-feature-settings: "liga" 0, "calt" 0;
     -webkit-font-smoothing: antialiased;
@@ -56,20 +56,33 @@ const STYLE = `
     text-transform: none;
     border-bottom: 0.5pt solid var(--rule);
     padding-bottom: 1.5pt;
-    margin: 6.5pt 0 2.5pt;
+    margin: 7.5pt 0 2.5pt;
   }
 
-  .company-line { font-size: 10.5pt; font-weight: 600; margin-top: 5pt; }
+  /* Title stays before dates in DOM order while flex pushes dates to the right
+     margin; verified intact on one line via pdftotext -layout. */
+  .company-line,
+  .role-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8pt;
+    font-size: 10.5pt;
+    font-weight: 600;
+  }
+  .company-line { margin-top: 5pt; }
   .company-line:first-child { margin-top: 0; }
   .role { margin-top: 5pt; }
   .company-line + .role { margin-top: 1.5pt; }
   .role:first-of-type { margin-top: 0; }
-  /* Title and dates stay in one left-aligned text flow (no flex/float) so
-     block-grouping ATS parsers keep the dates next to their role. */
-  .role-line { font-size: 10.5pt; font-weight: 600; }
-  .dates { font-weight: 400; color: var(--meta); }
-  .context { color: var(--meta); }
-  .scope { margin-top: 1.5pt; }
+  .dates {
+    font-weight: 400;
+    color: var(--meta);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .context { font-size: 10pt; font-style: italic; color: var(--meta); margin-top: 1pt; }
+  .scope { font-size: 10pt; font-style: italic; color: var(--meta); margin-top: 1.5pt; }
 
   /* Literal bullet glyph in the text layer, so parsers can split achievements. */
   ul { list-style: none; padding-left: 0; margin-top: 2pt; }
@@ -86,13 +99,13 @@ function renderRole(role: ResumeRoleView): string {
   const context = role.context ? `\n    <div class="context">${escapeHtml(role.context)}</div>` : "";
   const bullets = role.bullets.map((b) => `      <li>${escapeHtml(b)}</li>`).join("\n");
   const companyLine = role.group
-    ? `  <h3 class="company-line">${escapeHtml(role.group.companyName)} <span class="dates">| ${escapeHtml(role.group.dates)}</span></h3>\n`
+    ? `  <h3 class="company-line"><span>${escapeHtml(role.group.companyName)}</span> <span class="dates">${escapeHtml(role.group.dates)}</span></h3>\n`
     : "";
   const title = role.grouped
     ? escapeHtml(role.jobTitle)
     : `${escapeHtml(role.jobTitle)} | ${escapeHtml(role.companyName)}`;
   return `${companyLine}  <div class="role">
-    <h3 class="role-line">${title} <span class="dates">| ${escapeHtml(role.dates)}</span></h3>${scope}${context}
+    <h3 class="role-line"><span>${title}</span> <span class="dates">${escapeHtml(role.dates)}</span></h3>${scope}${context}
     <ul>
 ${bullets}
     </ul>
