@@ -9,16 +9,21 @@ test.describe("Labs page", () => {
   test("renders the start list", async ({ page }) => {
     await expect(page).toHaveTitle(/Labs/);
     await expect(page.locator("h1")).toHaveText("Labs");
-    await expect(page.locator(".startlist tr.row")).toHaveCount(7);
+    await expect(page.locator(".startlist tr.row")).toHaveCount(8);
   });
 
   test("labels project links per v2", async ({ page }) => {
-    await expect(page.locator('a[aria-label$=" live site"]')).toHaveCount(5);
-    await expect(page.locator('a[aria-label$=" on GitHub"]')).toHaveCount(7);
+    await expect(page.locator('a[aria-label$=" live site"]')).toHaveCount(6);
+    await expect(page.locator('a[aria-label$=" on GitHub"]')).toHaveCount(8);
     await expect(page.locator('a[aria-label="Haven live site"]')).toHaveAttribute("href", "https://haven.duypham.me");
     await expect(page.locator('a[aria-label="Haven on GitHub"]')).toHaveAttribute(
       "href",
       "https://github.com/duypham9895/haven",
+    );
+    await expect(page.locator('a[aria-label="WattFlow live site"]')).toHaveAttribute("href", "https://wattflow.duypham.me");
+    await expect(page.locator('a[aria-label="WattFlow on GitHub"]')).toHaveAttribute(
+      "href",
+      "https://github.com/duypham9895/wattflow",
     );
   });
 
@@ -27,11 +32,11 @@ test.describe("Labs page", () => {
     await expect(filters).toBeVisible();
 
     await filters.getByRole("button", { name: /^Live/ }).click();
-    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(5);
+    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(6);
     await expect(page.locator("tr.empty")).toBeHidden();
 
     await filters.getByRole("button", { name: /^All/ }).click();
-    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(7);
+    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(8);
   });
 
   test("shows the empty state when no lab matches", async ({ page }) => {
@@ -63,7 +68,7 @@ test.describe("Labs without JavaScript", () => {
   test("hides the filters and shows every lab", async ({ page }) => {
     await page.goto("/labs");
     await expect(page.locator(".filters")).toBeHidden();
-    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(7);
+    await expect(page.locator(".startlist tr.row:visible")).toHaveCount(8);
   });
 });
 

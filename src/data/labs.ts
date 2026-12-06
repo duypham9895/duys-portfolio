@@ -67,6 +67,19 @@ export const labs: readonly LabProject[] = [
     accent: "#2d8a6e",
   },
   {
+    name: "WattFlow",
+    slug: "wattflow",
+    description:
+      "Bilingual indoor and outdoor cycling PWA with dynamic multi-week plans, power and HR zones, calendar export, and optional Strava sync.",
+    status: "Live",
+    type: "Cycling PWA",
+    tags: ["Cycling", "PWA", "React"],
+    liveUrl: "https://wattflow.duypham.me",
+    githubUrl: "https://github.com/duypham9895/wattflow",
+    updatedAt: "2026-12-06",
+    accent: "#6f921d",
+  },
+  {
     name: "Easel",
     slug: "easel",
     description:
