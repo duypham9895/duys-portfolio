@@ -53,13 +53,13 @@ export const resumeVariants: Readonly<Record<ResumeVariant, ResumeVariantConfig>
     filename: "resume.pdf",
     locationLine: "Ho Chi Minh City, Vietnam · Open to Hybrid / SEA",
     summary:
-      "Product Manager with 5+ years across fintech and B2B SaaS (3.5+ years backend & ML engineering before moving into Product at Ringkas in Aug 2024). Ships B2B Generative AI agents, cross-border bank APIs, and digital mortgage lending products from PRD to production across Vietnam, Indonesia, and Saudi Arabia. Lifted ID-card OCR success from ~40% to ~89% while avoiding a second vendor.",
+      "Product Manager with 5+ years across fintech and B2B SaaS (3.5+ years backend & ML engineering before moving into Product at Ringkas in Aug 2024). Shipped B2B Generative AI agents, cross-border bank APIs, and digital mortgage lending products from PRD to production across Vietnam, Indonesia, and Saudi Arabia. Lifted ID-card OCR success from ~40% to ~89% while avoiding a second vendor.",
   },
   remote: {
     filename: "resume-remote.pdf",
     locationLine: "Ho Chi Minh City, Vietnam (UTC+7) · Remote (APAC / Global EOR)",
     summary:
-      "Product Manager with 5+ years across fintech and B2B SaaS (3.5+ years backend & ML engineering before moving into Product at Ringkas in Aug 2024). Experienced shipping async across Vietnam, Indonesia, and Saudi Arabia: B2B Generative AI agents, cross-border bank APIs, and digital mortgage products from PRD to production. Lifted ID-card OCR success from ~40% to ~89% without a new vendor.",
+      "Product Manager with 5+ years across fintech and B2B SaaS (3.5+ years backend & ML engineering before moving into Product at Ringkas in Aug 2024). Shipped async across Vietnam, Indonesia, and Saudi Arabia: B2B Generative AI agents, cross-border bank APIs, and digital mortgage products from PRD to production. Lifted ID-card OCR success from ~40% to ~89% without a new vendor.",
   },
 };
 
@@ -76,18 +76,19 @@ export const resume: ResumeCopy = {
   summary: resumeVariants.default.summary,
   roles: [
     {
+      context: "Digital Mortgage (KPR) Fintech · Indonesia & Saudi Arabia",
       bullets: [
-        "**Pillar B2B AI Agent Platform (0-to-1):** Owned end-to-end requirements and prompt-governance design (locked base prompt and tools with scoped tenant instructions) for Ringkas's GenAI agent portal; powers enterprise tenders and an embeddable chat-widget SDK rolling out to a first client.",
-        "**AI Financial Assistant Rollout:** Delivery PM from mid-project for an on-time Indonesian mortgage (KPR) assistant release; wrote **3-phase feature-flagged rollout specs** with anonymous daily/global spend caps and tiered quotas to control LLM bills and drive borrower sign-ups.",
-        "**OCR Pipeline Root-Cause Fix:** Halted a second-vendor integration by tracing live error logs alongside vendor scoping; resolved auth and image-resizing regressions with Engineering to lift ID-card OCR success from **~40% to ~89%** and keep the existing vendor.",
-        "**Saudi Bank API & Enterprise Compliance:** Co-owned housing-fund-compatible CRM API integration specs and changelog with Head of Product, led partner **UAT sign-off** and document-resubmission PRDs for Saudi lenders, shipped borrower **PII masking** + booking-date validation, and led an Indonesian e-wallet security review.",
-        "**Support-Led Discovery & Ops Tooling:** Investigated production incidents via **SQL analytics** and prioritized fixes with Engineering; turned recurring Ops/CS bottlenecks into shipped PRDs (Advanced Filter, multi-org switch, real-time KYC and bank-failure alerts).",
+        "**Pillar B2B AI Agent Platform (0-to-1):** Owned 0-to-1 product definition and **multi-tenant prompt guardrails** (locked base prompt/tools, scoped tenant overrides, draft-review upgrades) for Ringkas's B2B GenAI agent portal; live in enterprise tenders and initial client chat-widget SDK rollout.",
+        "**AI Financial Assistant Rollout:** Took over mid-project to coordinate cross-team release readiness for an on-time Indonesian mortgage (KPR) assistant release; designed **3-phase feature-flagged rollout** with anonymous daily/global spend caps and tiered quotas to cap LLM costs and convert borrowers to sign up.",
+        "**OCR Pipeline Root-Cause Fix:** Traced live error logs in parallel with vendor scoping; fixed auth and image-resizing regressions with Engineering to lift ID-card OCR success **~40% to ~89%**, keeping the existing vendor.",
+        "**Saudi Bank API & Enterprise Compliance:** Co-owned cross-border Saudi bank CRM API specs and changelog with Head of Product, led partner **UAT sign-off** and lender document-resubmission PRDs, shipped borrower **PII masking**, and led cross-functional Indonesian e-wallet security review.",
+        "**Support-Led Discovery & Ops Tooling:** Root-caused incidents via **SQL analytics**, prioritized fixes with Engineering, and shipped Ops/CS PRDs (Advanced Filter, multi-org switch, real-time KYC and bank-failure alerts).",
       ],
     },
     {
       bullets: [
         "**Core Ringkas CRM Rebuild:** Built core modules in **Node.js/GraphQL and React**: the bank submission form and an async **eKYC pipeline** that triggers credit checks automatically.",
-        "**Contract Signing & Bank Decisions:** Rebuilt the bank decision page and resolved contract-signing (akad) defects before the April 2023 release; built the akad confirmation API in 2024.",
+        "**Contract Signing & Bank Decisions:** Rebuilt the bank decision page and resolved contract-signing (akad) defects before the April 2023 release; built the contract confirmation API in 2024.",
         "**Product & Data Ownership:** Challenged PRDs with PM and Design; covered the Data Analyst gap during vendor handoff and took over the data-lake ETL.",
       ],
     },
@@ -108,25 +109,25 @@ export const resume: ResumeCopy = {
         "Interactive explainer tracing Vietnamese card payments through card schemes, interbank settlement, and double-entry bank ledgers (Cloudflare).",
     },
     {
-      name: "PM Bench & EVoyage",
+      name: "Haven & EVoyage",
       urlLabel: "duypham.me/labs",
       href: "https://www.duypham.me/labs",
       summary:
-        "Timed PM analytical drill app (React) and Vietnam EV route/charging planner (Next.js), product-managed and shipped with **Claude Code**.",
+        "Verified charity tracker pairing AI context summaries with Cloudflare D1 (Haven) and Vietnam EV route/charging planner (EVoyage), built and shipped with **Claude Code**.",
     },
   ],
   skillLines: [
     {
       label: "Product",
-      text: "PRD Writing, User Stories, Acceptance Criteria, Backlog Prioritization, Staged Rollouts, UAT Governance, Support-led Discovery, Stakeholders",
+      text: "PRD Writing, User Stories, Acceptance Criteria, Backlog Prioritization, Staged Rollouts, UAT Governance, Support-led Discovery, Stakeholder Management, Compliance & Risk",
     },
     {
       label: "AI, APIs & Data",
-      text: "Generative AI (LLM Agents, Prompt Governance, Spend Caps), REST & GraphQL API Specs, SQL Analytics, OCR, Postman, Figma, Notion, Claude Code",
+      text: "Generative AI (LLM Agents, Prompt Governance, Guardrails, Spend Caps), REST & GraphQL API Specs, SQL Analytics, OCR, Postman, Figma, Notion, Claude Code",
     },
     {
       label: "Domain & Stack",
-      text: "Fintech, Digital Lending, eKYC, B2B SaaS, SAP/Oracle, Python, TypeScript, Node.js, React, PostgreSQL, AWS",
+      text: "Fintech, Digital Lending, Multi-tenant B2B SaaS, eKYC, Cloudflare D1, SAP/Oracle, Python, TypeScript, Node.js, React, PostgreSQL, AWS",
     },
     {
       label: "Languages",

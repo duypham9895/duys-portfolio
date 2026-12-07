@@ -65,6 +65,7 @@ export const skillGroups: readonly SkillGroup[] = [
       { title: "Prompt Governance & Spend Caps" },
       { title: "OCR & Computer Vision" },
       { title: "Digital Lending & eKYC" },
+      { title: "Multi-tenant SaaS" },
       { title: "System Architecture" },
       { title: "Source Code Investigation" },
       { title: "Data Privacy & PII Controls" },

@@ -13,7 +13,7 @@ interface Props {
 
 const { title, description, bodyClass } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = new URL("/og-image.png", Astro.site).href;
+const ogImageUrl = `${new URL("/og-image.png", Astro.site).href}?v=2`;
 ---
 
 <!doctype html>
@@ -45,10 +45,11 @@ const ogImageUrl = new URL("/og-image.png", Astro.site).href;
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Duy Pham, Product Manager. AI, APIs & mortgage (KPR) fintech, Vietnam × Indonesia × Saudi Arabia. duypham.me" />
+    <meta property="og:image:alt" content="Duy Pham, Product Manager. AI, APIs & Digital Lending across Vietnam, Indonesia, and Saudi Arabia. duypham.me" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

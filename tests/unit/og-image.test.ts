@@ -6,13 +6,13 @@ import { describe, expect, it } from "vitest";
 const png = readFileSync(resolve(process.cwd(), "public/og-image.png"));
 const robots = readFileSync(resolve(process.cwd(), "public/robots.txt"), "utf8");
 
-// SHA-256 of the approved OG card v3-B2 (bib card, tile left, footer divider,
-// centre-safe for square crops, Product Manager title). Changing it means a new
-// mockup review first, then updating this hash on purpose.
-const APPROVED_SHA256 = "4aacfba0d6dbe3de65d53183555c267414b0eee0f57a5434e4962b5bacf4938a";
+// SHA-256 of the approved OG card v4 (bib card, tile left, footer divider,
+// centre-safe for square crops, AI/APIs/Digital Lending kicker & VN x ID x SA).
+// Changing it means a new mockup review first, then updating this hash on purpose.
+const APPROVED_SHA256 = "fb3725596f6b4d9c4697c9e46274a2e1e4b521b70ce47cf9d73c51402ee4c1e9";
 
 describe("OG image", () => {
-  it("is byte-identical to the approved card v3-B2", () => {
+  it("is byte-identical to the approved card v4", () => {
     expect(createHash("sha256").update(png).digest("hex")).toBe(APPROVED_SHA256);
   });
 

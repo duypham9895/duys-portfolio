@@ -31,18 +31,18 @@ export const labs: readonly LabProject[] = [
     focus: "Visualizes Vietnam's card clearing, interbank settlement, and double-entry ledgers so product & ops teams can trace fund movement.",
   },
   {
-    name: "PM Bench",
-    slug: "pm-assessment-gym",
+    name: "Haven",
+    slug: "haven",
     description:
-      "Timed multiple-choice mock tests and topic drills for PM analytical interviews, with answer breakdowns and weak-spot tracking.",
+      "Tracks verified charity cases from Mái Ấm Gia Đình Việt with AI context summaries and a browser-local private donation ledger.",
     status: "Live",
-    type: "Product practice",
-    tags: ["PM", "Analytics", "React"],
-    liveUrl: "https://pmbench.duypham.me",
-    githubUrl: "https://github.com/duypham9895/pm-assessment-gym",
-    updatedAt: "2026-10-27",
-    accent: "#b8541f",
-    focus: "Tests whether timed analytical drills with step-by-step weak-spot tracking improve PM case-math speed.",
+    type: "Charity tracker",
+    tags: ["Charity", "Cloudflare", "D1"],
+    liveUrl: "https://haven.duypham.me",
+    githubUrl: "https://github.com/duypham9895/haven",
+    updatedAt: "2026-11-29",
+    accent: "#2d8a6e",
+    focus: "Pairs AI context summaries with a browser-local private donation ledger on Cloudflare D1 for verified Vietnam charity cases.",
   },
   {
     name: "EVoyage",
@@ -59,17 +59,18 @@ export const labs: readonly LabProject[] = [
     focus: "Built with Claude Code to validate route-level battery-range math and charging-stop planning for intercity EV trips.",
   },
   {
-    name: "Haven",
-    slug: "haven",
+    name: "PM Bench",
+    slug: "pm-assessment-gym",
     description:
-      "Tracks verified charity cases from Mái Ấm Gia Đình Việt with AI context summaries and a browser-local private donation ledger.",
+      "Timed multiple-choice mock tests and topic drills for PM analytical interviews, with answer breakdowns and weak-spot tracking.",
     status: "Live",
-    type: "Charity tracker",
-    tags: ["Charity", "Cloudflare", "D1"],
-    liveUrl: "https://haven.duypham.me",
-    githubUrl: "https://github.com/duypham9895/haven",
-    updatedAt: "2026-11-29",
-    accent: "#2d8a6e",
+    type: "Product practice",
+    tags: ["PM", "Analytics", "React"],
+    liveUrl: "https://pmbench.duypham.me",
+    githubUrl: "https://github.com/duypham9895/pm-assessment-gym",
+    updatedAt: "2026-10-27",
+    accent: "#b8541f",
+    focus: "Tests whether timed analytical drills with step-by-step weak-spot tracking improve PM case-math speed.",
   },
   {
     name: "WattFlow",
@@ -124,7 +125,7 @@ export const labs: readonly LabProject[] = [
 ];
 
 /** Slugs shown in the home Labs preview, in display order. */
-export const featured: readonly string[] = ["where-money-sleeps", "pm-assessment-gym", "evoyage"];
+export const featured: readonly string[] = ["where-money-sleeps", "haven", "evoyage"];
 
 export const featuredLabs: readonly LabProject[] = featured.map((slug) => {
   const lab = labs.find((item) => item.slug === slug);
