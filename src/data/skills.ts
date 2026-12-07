@@ -60,8 +60,9 @@ export const skillGroups: readonly SkillGroup[] = [
     category: "Technical depth",
     skills: [
       { title: "Generative AI & LLM Agents", primary: true },
-      { title: "API Specs & System Integration", primary: true },
+      { title: "API Specs & Integration (REST, GraphQL)", primary: true },
       { title: "SQL for Analytics", primary: true },
+      { title: "Prompt Governance & Spend Caps" },
       { title: "OCR & Computer Vision" },
       { title: "Digital Lending & eKYC" },
       { title: "System Architecture" },

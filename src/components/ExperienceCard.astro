@@ -1,38 +1,20 @@
 ---
 import { experiences } from "../data/experiences";
-import { certifications } from "../data/certifications";
-import { datedWithin, seasonStrip } from "../lib/seasonStrip";
-import type { StripGapSegment, StripRoleSegment } from "../lib/seasonStrip";
+import { seasonStrip } from "../lib/seasonStrip";
+import type { StripRoleSegment } from "../lib/seasonStrip";
 import { renderInline } from "../lib/inlineMarkup";
 
-// Built at deploy time, so "Now" is the build date.
 const strip = seasonStrip(experiences, new Date());
 const roleSegments = strip.segments.filter((s): s is StripRoleSegment => s.kind === "role");
 
-// Chronological colour per role, oldest first: kit ink, cobalt, jersey yellow (v2 strip + season bands).
+// Chronological colour per role, oldest first: kit ink, cobalt, jersey yellow.
 const SEGMENT_CLASS = ["seg-a", "seg-b", "seg-c"] as const;
 const BAND = ["var(--stripe-2)", "var(--stripe-1)", "var(--stripe-3)"] as const;
 const chronoIndex = (experience: (typeof experiences)[number]): number =>
   roleSegments.findIndex((segment) => segment.experience === experience);
 
-// The gap that directly follows a role, if any (drawn on the strip, and as a divider row before that role's card).
-const gapAfter = (experience: (typeof experiences)[number]): StripGapSegment | undefined => {
-  const at = strip.segments.findIndex((s) => s.kind === "role" && s.experience === experience);
-  const next = strip.segments[at + 1];
-  return next?.kind === "gap" ? next : undefined;
-};
-
-const BETWEEN = "Between roles";
-const TIP_TITLE = "Base training";
-const shortDate = (date: string): string => date.replace(/ \d{2}(\d{2})$/, " $1"); // "Sep 2022" → "Sep 22"
-const coursesIn = (gap: StripGapSegment) => datedWithin(certifications, gap);
-// One sentence for the divider row: "Courses completed: React (Udemy, Sep 2022), …".
-const coursesSentence = (gap: StripGapSegment): string =>
-  `Courses completed: ${coursesIn(gap)
-    .map((course) => `${course.courseLabel ?? course.shortName} (${course.organization}, ${course.date})`)
-    .join(", ")}.`;
-
 const earliest = roleSegments[0]?.experience.startDate;
+const latestEnd = experiences[0]?.endDate ?? "Present";
 
 // Consecutive roles at one company (newest first) share one company header, so a promotion reads as one tenure.
 const sameCompany = (i: number, j: number): boolean =>
@@ -50,20 +32,13 @@ const dateLine = (experience: (typeof experiences)[number]): string =>
 <section class="section" id="experience" aria-labelledby="h-exp">
   <div class="sec-head">
     <div>
-      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">02 · {earliest} – Present · roles listed newest first</span></div>
+      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">{earliest} – {latestEnd} · Roles listed newest first</span></div>
       <h2 class="h" id="h-exp">Experience</h2>
     </div>
   </div>
 
-  {/* Season strip: chronological left → right on a true day scale, computed by src/lib/seasonStrip.ts. */}
+  {/* Career timeline: chronological left → right on a true day scale, computed by src/lib/seasonStrip.ts. */}
   <div class="strip">
-    <div class="strip-callout" aria-hidden="true">
-      {strip.segments.map((segment) =>
-        segment.kind === "gap" && (
-          <div class="gap-co" style={`left:${(segment.offset + segment.width / 2).toFixed(3)}%`}>{BETWEEN} · {segment.label}</div>
-        ),
-      )}
-    </div>
     <div class="strip-track" aria-hidden="true">
       {strip.segments.map((segment) =>
         segment.kind === "gap" ? (
@@ -79,73 +54,31 @@ const dateLine = (experience: (typeof experiences)[number]): string =>
     <div class="strip-years" aria-hidden="true">
       {strip.ticks.map((tick) => <span style={`left:${tick.position === 0 ? "0" : `${tick.position.toFixed(2)}%`}`}>{tick.label}</span>)}
     </div>
-    {strip.segments.map((segment, i) => {
-      if (segment.kind !== "gap") return null;
-      const at = `${(segment.offset + segment.width / 2).toFixed(3)}%`;
-      const tipId = `gap-tip-${i}`;
-      return (
-        <>
-          <button class="gap-zone" type="button" style={`left:${at}`} aria-label={`${BETWEEN} · ${segment.label}`} aria-describedby={tipId}></button>
-          <div class="gap-tip" id={tipId} role="tooltip" style={`left:${at}`}>
-            <span class="tt">{TIP_TITLE} · {BETWEEN} · {segment.label}</span>
-            <p>Courses completed:</p>
-            <ul class="gap-courses">
-              {coursesIn(segment).map((course) => <li><b>{shortDate(course.date)}</b><span>{course.shortName} · {course.organization}</span></li>)}
-            </ul>
-          </div>
-        </>
-      );
-    })}
   </div>
 
   <ol class="seasons">
-    {experiences.map((experience, i) => {
-      const gap = gapAfter(experience);
-      return (
-        <>
-          {inCompanyRun(i) && !sameCompany(i, i - 1) && (
-            <li class="co-group">
-              <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>
-              <span class="label dates">{companyRunDates(i)}</span>
-            </li>
-          )}
-          {gap && (
-            <li class="m-break">
-              <span class="ln">{BETWEEN} · {gap.label}<span class="sr-only">.</span></span>
-              <p>{coursesSentence(gap)}</p>
-            </li>
-          )}
-          <li class:list={["season", "reveal", { lead: i === 0, "in-group": inCompanyRun(i) }]} style={`--band: ${BAND[chronoIndex(experience)]}`}>
-            <span class="band" aria-hidden="true"></span>
-            <div class="season-body">
-              <div class="slabel">{experience.tag && <span class="tag-same">{experience.tag}</span>}</div>
-              <h3>{experience.jobTitle}</h3>
-              {!inCompanyRun(i) && <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>}
-              <span class="label dates">{dateLine(experience)}</span>
-              {experience.scope && <p class="scope"><span class="label">Scope</span>{experience.scope}</p>}
-              <ul>
-                {experience.description.map((bullet) => <li set:html={renderInline(bullet)} />)}
-              </ul>
-            </div>
+    {experiences.map((experience, i) => (
+      <>
+        {inCompanyRun(i) && !sameCompany(i, i - 1) && (
+          <li class="co-group">
+            <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>
+            <span class="label dates">{companyRunDates(i)}</span>
           </li>
-        </>
-      );
-    })}
+        )}
+        <li class:list={["season", "reveal", { lead: i === 0, "in-group": inCompanyRun(i) }]} style={`--band: ${BAND[chronoIndex(experience)]}`}>
+          <span class="band" aria-hidden="true"></span>
+          <div class="season-body">
+            <div class="slabel">{experience.tag && <span class="tag-same">{experience.tag}</span>}</div>
+            <h3>{experience.jobTitle}</h3>
+            {!inCompanyRun(i) && <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>}
+            <span class="label dates">{dateLine(experience)}</span>
+            {experience.scope && <p class="scope"><span class="label">Scope</span>{experience.scope}</p>}
+            <ul>
+              {experience.description.map((bullet) => <li set:html={renderInline(bullet)} />)}
+            </ul>
+          </div>
+        </li>
+      </>
+    ))}
   </ol>
 </section>
-
-<script>
-  // Escape dismisses the gap tooltip until the pointer leaves the strip or focus moves on (WCAG 1.4.13).
-  document.querySelectorAll<HTMLElement>(".strip").forEach((strip) => {
-    const reset = (): void => strip.classList.remove("dismissed");
-    strip.addEventListener("mouseleave", reset);
-    strip.addEventListener("focusout", reset);
-  });
-  // Only dismiss when a gap tooltip is actually showing, so an unrelated Escape doesn't block the next hover.
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    document.querySelectorAll(".strip").forEach((strip) => {
-      if (strip.querySelector(".gap-zone:hover, .gap-zone:focus-visible, .gap-tip:hover")) strip.classList.add("dismissed");
-    });
-  });
-</script>

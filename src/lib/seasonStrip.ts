@@ -38,7 +38,6 @@ export interface SeasonStrip {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
-const DAY_MS = 86_400_000;
 /** Year ticks closer than this to either end of the strip are dropped. */
 const TICK_EDGE_CLEARANCE = 6;
 
@@ -77,12 +76,12 @@ function gapLabel(start: Date, end: Date): string {
 }
 
 /**
- * Chronological (left → right) day-scale strip from the first role's start month to `now`.
- * A role starts on the 1st of its start month and ends on the 1st of the month after its
- * `endDate`, so it covers its whole end month. Time between roles becomes a gap segment.
+ * Chronological (left → right) day-scale strip from the first role's start month
+ * to `now` (when a role has `endDate: null`) or to the latest role's inclusive end month.
  */
 export function seasonStrip(experiences: readonly Experience[], now: Date): SeasonStrip {
   const today = startOfUtcDay(now);
+  const hasCurrent = experiences.some((experience) => experience.endDate === null);
   const roles = [...experiences]
     .map((experience) => ({
       experience,
@@ -94,9 +93,12 @@ export function seasonStrip(experiences: readonly Experience[], now: Date): Seas
   if (roles.length === 0) return { segments: [], ticks: [] };
 
   const origin = roles[0].start;
-  const span = today.getTime() - origin.getTime();
-  if (span <= 0) throw new Error("seasonStrip: `now` must be after the first start date");
-  const pct = (date: Date): number => ((Math.min(date.getTime(), today.getTime()) - origin.getTime()) / span) * 100;
+  const lastRole = roles[roles.length - 1];
+  const horizon = hasCurrent ? today : lastRole.end;
+  const span = horizon.getTime() - origin.getTime();
+  if (span <= 0) throw new Error("seasonStrip: `horizon` must be after the first start date");
+  const pct = (date: Date): number =>
+    ((Math.min(date.getTime(), horizon.getTime()) - origin.getTime()) / span) * 100;
 
   const segments: StripSegment[] = [];
   roles.forEach((role, i) => {
@@ -125,13 +127,13 @@ export function seasonStrip(experiences: readonly Experience[], now: Date): Seas
   });
 
   const ticks: StripTick[] = [{ label: monthLabel(origin), position: 0 }];
-  for (let year = origin.getUTCFullYear() + 1; year <= today.getUTCFullYear(); year++) {
+  for (let year = origin.getUTCFullYear() + 1; year <= horizon.getUTCFullYear(); year++) {
     const position = pct(new Date(Date.UTC(year, 0, 1)));
     if (position > TICK_EDGE_CLEARANCE && position < 100 - TICK_EDGE_CLEARANCE) {
       ticks.push({ label: String(year), position });
     }
   }
-  ticks.push({ label: "Now", position: 100 });
+  ticks.push({ label: hasCurrent ? "Now" : (lastRole.experience.endDate ?? "Now"), position: 100 });
 
   return { segments, ticks };
 }

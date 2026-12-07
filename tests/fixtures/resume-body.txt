@@ -1,35 +1,35 @@
 Duy Pham
-Product Manager · Platform, APIs & AI (Ex-Software Engineer)
-Ho Chi Minh City, Vietnam · Hybrid, Remote, or International Relocation (Visa Sponsorship)
+Product Manager · AI, APIs & Fintech (Ex-Software Engineer)
+Ho Chi Minh City, Vietnam · Open to Hybrid / SEA
 phamanhduy.sg@gmail.com ·
 +84 963 769 049 ·
 linkedin.com/in/phamanhduy ·
-duypham.me
+duypham.me ·
+github.com/duypham9895
 Summary
-Product Manager with nearly 4 years at Ringkas: engineer first, PM since Aug 2024. Ships B2B Generative AI agents, partner APIs, and digital mortgage lending products from PRD and user stories to production. Lifted OCR success from ~40% to ~89% without a new vendor. Targeting Technical Product Manager roles.
+Product Manager with 5+ years across fintech and B2B SaaS (3.5+ years backend & ML engineering before moving into Product at Ringkas in Aug 2024). Ships B2B Generative AI agents, cross-border bank APIs, and digital mortgage lending products from PRD to production across Vietnam, Indonesia, and Saudi Arabia. Lifted ID-card OCR success from ~40% to ~89% while avoiding a second vendor.
 Experience
-Ringkas (PT Ringkas Asia Technology) Dec 2022 - Present
-Product Manager Aug 2024 - Present
-Scope: Own platform & AI (PRD to UAT) with Design, Engineering, QA & Data; report to Head of Product.
-Owned Pillar Portal requirements (PRD to production) for a B2B Generative AI agent platform with prompt governance; powers enterprise tenders and a chat-widget SDK rolling out to a first client.
-Traced OCR failures alongside second-vendor work; fixed auth and image-resize bugs with Engineering (~40% to ~89% success, avoiding a vendor) and benchmarked a VLM OCR PoC (−87% cost, +74% latency).
-Delivery PM from mid-project for Ringkas AI Financial Assistant (on-time release); wrote 3-phase rollout specs with feature flags, spend caps, and tiered limits to cap LLM cost and drive sign-ups.
-Co-owned API integration specs (payload reference, changelog) with Head of Product for a Saudi bank CRM integration; tested live APIs, fixed spec-vs-live payload gaps, filed a pagination bug, and ran UAT response.
-Wrote the document-resubmission PRD for Saudi lenders, authored CRM demo test scenarios for a Saudi developer, and audited QA's User Acceptance Testing (UAT) suite before partner sign-off.
-Shipped borrower PII masking before lender submission, mandatory booking-letter date validation across CRM/app/APIs, and tenant login-ID admin controls; led an e-wallet security & compliance response.
-Owned support triage & support-led discovery: root-caused defects via SQL analytics, prioritized backlog fixes, and shipped PRDs for recurring Ops/CS pain (Advanced Filter, multi-org switch, KYC/bank alerts).
-Software Engineer Dec 2022 - Jul 2024
-Rebuilt the bank decision page and fixed contract-signing (akad) bugs before the April 2023 release. Built the akad confirmation API in 2024.
-Built core modules of the new platform, now Ringkas CRM (Node.js/GraphQL, React): the bank submission form and an async eKYC pipeline that starts the credit check automatically.
-Challenged PRDs with PM and Design; covered the Data Analyst gap and took over the data-lake ETL.
+Product Manager | Ringkas (PT Ringkas Asia Technology) Aug 2024 - Dec 2026
+Pillar B2B AI Agent Platform (0-to-1): Owned end-to-end requirements and prompt-governance design (locked base prompt and tools with scoped tenant instructions) for Ringkas's GenAI agent portal; powers enterprise tenders and an embeddable chat-widget SDK rolling out to a first client.
+AI Financial Assistant Rollout: Delivery PM from mid-project for an on-time Indonesian mortgage (KPR) assistant release; wrote 3-phase feature-flagged rollout specs with anonymous daily/global spend caps and tiered quotas to control LLM bills and drive borrower sign-ups.
+OCR Pipeline Root-Cause Fix: Halted a second-vendor integration by tracing live error logs alongside vendor scoping; resolved auth and image-resizing regressions with Engineering to lift ID-card OCR success from ~40% to ~89% and keep the existing vendor.
+Saudi Bank API & Enterprise Compliance: Co-owned housing-fund-compatible CRM API integration specs and changelog with Head of Product, led partner UAT sign-off and document-resubmission PRDs for Saudi lenders, shipped borrower PII masking + booking-date validation, and led an Indonesian e-wallet security review.
+Support-Led Discovery & Ops Tooling: Investigated production incidents via SQL analytics and prioritized fixes with Engineering; turned recurring Ops/CS bottlenecks into shipped PRDs (Advanced Filter, multi-org switch, real-time KYC and bank-failure alerts).
+Software Engineer | Ringkas (PT Ringkas Asia Technology) Dec 2022 - Jul 2024
+Core Ringkas CRM Rebuild: Built core modules in Node.js/GraphQL and React: the bank submission form and an async eKYC pipeline that triggers credit checks automatically.
+Contract Signing & Bank Decisions: Rebuilt the bank decision page and resolved contract-signing (akad) defects before the April 2023 release; built the akad confirmation API in 2024.
+Product & Data Ownership: Challenged PRDs with PM and Design; covered the Data Analyst gap during vendor handoff and took over the data-lake ETL.
 Software Engineer | Bizzi Vietnam Oct 2020 - Aug 2022
 B2B SaaS · FinTech & Invoice Automation
-Translated enterprise retail requirements into SAP & Oracle integration specs, maintained API contracts, and shipped a serverless Purchase Order service (~75% test coverage, ~30 partner templates).
-Trained and deployed production Computer Vision / Deep Learning OCR models for VAT invoice extraction (YOLO, Faster R-CNN, CRNN, VietOCR).
+Enterprise ERP Integrations: Translated retail client requirements into SAP & Oracle integration specs, maintained API contracts, and shipped a serverless Purchase Order service (~75% test coverage, ~30 partner templates).
+Production Deep Learning OCR: Trained and deployed Computer Vision OCR models for VAT invoice extraction (YOLO, Faster R-CNN, CRNN, VietOCR).
+Selected Live Builds
+Where Money Sleeps (wheremoneysleeps.duyslab.icu): Interactive explainer tracing Vietnamese card payments through card schemes, interbank settlement, and double-entry bank ledgers (Cloudflare).
+PM Bench & EVoyage (duypham.me/labs): Timed PM analytical drill app (React) and Vietnam EV route/charging planner (Next.js), product-managed and shipped with Claude Code.
 Skills
-Product: PRD Writing, User Stories, Acceptance Criteria, Backlog Prioritization, UAT, Stakeholders, Figma
-Technical & AI: API Specs & Integration, GraphQL, SQL Analytics, GenAI (LLM, Agents, Prompts), OCR, Postman, Notion
+Product: PRD Writing, User Stories, Acceptance Criteria, Backlog Prioritization, Staged Rollouts, UAT Governance, Support-led Discovery, Stakeholders
+AI, APIs & Data: Generative AI (LLM Agents, Prompt Governance, Spend Caps), REST & GraphQL API Specs, SQL Analytics, OCR, Postman, Figma, Notion, Claude Code
 Domain & Stack: Fintech, Digital Lending, eKYC, B2B SaaS, SAP/Oracle, Python, TypeScript, Node.js, React, PostgreSQL, AWS
-Languages & Certs: Vietnamese (Native), English (Professional) · Coursera Product Management, Anthropic Claude 101
+Languages: Vietnamese (Native), English (Professional working)
 Education
-Ton Duc Thang University · Software Engineering (Undergraduate coursework, non-degree)
+Ton Duc Thang University · Undergraduate Coursework in Software Engineering

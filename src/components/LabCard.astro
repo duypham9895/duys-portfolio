@@ -5,18 +5,21 @@ interface Props {
   project: LabProject;
   /** Row number, 1-based. */
   index: number;
-  /** The /labs start list has a Type column; the home preview does not. */
+  /** The /labs page has a Type column; the home preview does not. */
   showType?: boolean;
+  /** Shows the product question tested when available (used on home preview). */
+  showFocus?: boolean;
 }
 
-const { project, index, showType = false } = Astro.props;
+const { project, index, showType = false, showFocus = false } = Astro.props;
 const number = String(index).padStart(2, "0");
 const status = project.status.toLowerCase();
+const bodyText = showFocus && project.focus ? project.focus : project.description;
 ---
 
 <tr class="row" data-s={status} style={`--lab:${project.accent}`}>
   <td><span class="rno">{number}</span></td>
-  <td><div class="pname">{project.name}</div><p class="pdesc">{project.description}</p><span class="label ptags">{project.tags.join(" · ")}</span></td>
+  <td><div class="pname">{project.name}</div><p class="pdesc">{bodyText}</p><span class="label ptags">{project.tags.join(" · ")}</span></td>
   {showType && <td class="c-type"><span class="ptype">{project.type}</span></td>}
   <td class="c-status"><span class={`status ${status}`}>{project.status}</span></td>
   <td class="c-upd"><span class="label"><span class="upd-k">Updated </span>{project.updatedAt}</span></td>

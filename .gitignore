@@ -36,6 +36,7 @@ test-results/
 
 # generated resume PDFs
 public/resume.pdf
+public/resume-remote.pdf
 public/resume-light.pdf
 public/resume-dark.pdf
 
@@ -53,6 +54,7 @@ content-rules.local.json
 
 # resume guard debug output
 public/resume.overflow.pdf
+public/resume.*.overflow.pdf
 
 # personal notes (public repo)
 docs/reports/linkedin-experience-*.md

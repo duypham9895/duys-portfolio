@@ -2,8 +2,7 @@
 import { personal } from "../data/personal";
 
 const linkedIn = personal.socials.find((social) => social.title === "LinkedIn");
-// v2 order inside "Phone & other profiles"; LinkedIn is a primary CTA instead.
-const otherProfiles = ["Telegram", "Zalo", "GitHub"]
+const otherProfiles = ["GitHub", "Telegram", "Zalo"]
   .map((title) => personal.socials.find((social) => social.title === title))
   .filter((social) => social !== undefined);
 const tel = `tel:${personal.contact.phone.replace(/\s+/g, "")}`;
@@ -17,7 +16,7 @@ const tel = `tel:${personal.contact.phone.replace(/\s+/g, "")}`;
         DUYPHAM.ME
       </a>
       <div class="topbar-right">
-        <a class="lablink" href="/labs">Labs →</a>
+        <a class="lablink" href="/labs">All builds →</a>
       </div>
     </div>
 
@@ -28,25 +27,21 @@ const tel = `tel:${personal.contact.phone.replace(/\s+/g, "")}`;
         <span class="pin bl" aria-hidden="true"></span><span class="pin br" aria-hidden="true"></span>
         <div class="bib-body">
           <div class="bib-top">
-            <span class="label kicker-rc">Product · Digital Lending &amp; AI Fintech</span>
-            <span class="label">Vietnam × Indonesia</span>
+            <span class="label kicker-rc">Product · AI, APIs &amp; Digital Lending</span>
+            <span class="label">Vietnam × Indonesia × Saudi Arabia</span>
           </div>
           <p class="bib-name" aria-hidden="true">{personal.fullName}</p>
           <div class="bib-lower">
-            <div class="bib-no">
-              <span class="num">2020</span>
-              <span class="label">Career start</span>
-            </div>
             <div class="bib-id">
               <h1><span class="sr-only">{personal.fullName}, </span>{personal.title}</h1>
               <p class="pos">{personal.positioning}</p>
-              <p class="sub"><b>Ringkas</b> · Moved from SWE to PM · 5+ years in fintech &amp; B2B SaaS</p>
+              <p class="sub"><b>Ex-Ringkas &amp; Bizzi</b> · 3.5+ yrs SWE → 2+ yrs PM · 5+ years in fintech &amp; B2B SaaS</p>
             </div>
           </div>
-          <ul class="proof" aria-label="Verified results">
-            <li><span class="pk">OCR success</span><b>~40% → ~89%</b></li>
-            <li><span class="pk">VLM POC</span><b>−87% cost, +74% latency</b><small>(benchmarked)</small></li>
-            <li><span class="pk">Pillar</span><b>B2B AI-agent platform in production</b></li>
+          <ul class="proof" aria-label="Shipped results">
+            <li><span class="pk">OCR success</span><b>~40% → ~89%</b><small>(existing vendor kept)</small></li>
+            <li><span class="pk">AI rollout</span><b>3-phase spend-capped release</b><small>(on-time production)</small></li>
+            <li><span class="pk">Pillar AI</span><b>B2B AI-agent platform in production</b></li>
           </ul>
           <div class="bib-actions">
             <a class="btn btn-primary" href={`mailto:${personal.contact.email}`}>
@@ -67,7 +62,7 @@ const tel = `tel:${personal.contact.phone.replace(/\s+/g, "")}`;
         </div>
         <div class="bib-foot" aria-hidden="true">
           <span class="label">duypham.me</span>
-          <span class="label">Platform, APIs &amp; AI · Vietnam × Indonesia</span>
+          <span class="label">AI, APIs &amp; Fintech · Vietnam × Indonesia × Saudi Arabia</span>
         </div>
       </div>
 
@@ -79,9 +74,10 @@ const tel = `tel:${personal.contact.phone.replace(/\s+/g, "")}`;
             <div><dt class="label">Email</dt><dd><a href={`mailto:${personal.contact.email}`}>{personal.contact.email}</a></dd></div>
           </dl>
           <details class="more">
-            <summary>Phone &amp; other profiles</summary>
+            <summary>Phone, Remote CV &amp; profiles</summary>
             <div class="more-body">
               <a href={tel}>{personal.contact.phone}</a>
+              <a class="remote-cv-link" href={personal.remoteResumeUrl} target="_blank" rel="noopener">Remote / EOR Resume (PDF) ↗</a>
               <ul class="socials" aria-label="Other profiles">
                 {otherProfiles.map((social) => (
                   <li><a href={social.url} target="_blank" rel="noopener">{social.title}</a></li>

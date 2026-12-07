@@ -18,20 +18,32 @@ test.describe("Portfolio page", () => {
       await page.goto("/");
     });
 
-    test("hero shows name and title", async ({ page }) => {
+    test("hero shows shipped proofs without VLM negative-latency pill or Visa Sponsorship knockout", async ({ page }) => {
       const h1 = page.locator(".hero h1");
       await expect(h1).toContainText("Duy Pham");
       await expect(h1).toContainText("Product Manager");
       await expect(h1).not.toContainText("Associate");
       await expect(page.locator(".hero .bib-name")).toHaveText("Duy Pham");
-      await expect(page.locator(".navbar .nav-id small")).toHaveText("PM · RINGKAS");
+      await expect(page.locator(".navbar .nav-id small")).toHaveText("PM · AI & FINTECH");
+      await expect(page.locator(".hero .proof")).not.toContainText("VLM POC");
+      await expect(page.locator(".hero .proof")).toContainText("3-phase spend-capped release");
+      await expect(page.locator(".hero .profile")).not.toContainText("Visa Sponsorship");
+      await expect(page.locator("body")).not.toContainText("Visa Sponsorship");
     });
 
-    test("renders no images (no avatar)", async ({ page }) => {
+    test("renders no raster images while including inline SVG architecture diagrams in Case Studies", async ({ page }) => {
       await expect(page.locator("img")).toHaveCount(0);
+      await expect(page.locator("#work .case-tldr")).toHaveCount(2);
+      await expect(page.locator("#work .case-diagram svg")).toHaveCount(2);
     });
 
-    test("has Experience section with 3 roles, newest first", async ({ page }) => {
+    test("places Shipped Builds right after Selected work and before Experience", async ({ page }) => {
+      const ids = await page.locator("main > section").evaluateAll((els) => els.map((el) => el.id));
+      expect(ids).toEqual(["work", "labs", "experience", "about", "skills", "certifications"]);
+      await expect(page.locator("#labs h2")).toHaveText("Shipped Builds");
+    });
+
+    test("has Experience section with 3 roles, Dec 2026 end date, and no 2022 gap callout", async ({ page }) => {
       await expect(page.locator("#experience")).toBeVisible();
       const roles = page.locator("#experience .season h3");
       await expect(roles).toHaveCount(3);
@@ -39,56 +51,33 @@ test.describe("Portfolio page", () => {
       await expect(roles.first()).not.toContainText("Associate");
       await expect(roles.nth(1)).toContainText("Software Engineer");
       await expect(roles.last()).toContainText("Software Engineer");
+      await expect(page.locator("#experience .sec-kicker")).toContainText(
+        "Oct 2020 – Dec 2026 · Roles listed newest first",
+      );
+      await expect(page.locator(".gap-co")).toHaveCount(0);
+      await expect(page.locator(".gap-tip")).toHaveCount(0);
+      await expect(page.locator(".m-break")).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText("Base training");
+      await expect(page.locator("body")).not.toContainText("Between roles");
     });
 
-    test("season strip runs oldest to newest, with the section kicker", async ({ page }) => {
-      await expect(page.locator("#experience .sec-kicker")).toContainText(
-        "02 · Oct 2020 – Present · roles listed newest first"
-      );
+    test("career timeline strip runs oldest to newest ending at Dec 2026", async ({ page }) => {
       const names = page.locator(".strip-names span");
       await expect(names).toHaveText([
         "Bizzi Vietnam · Software Engineer",
         "Ringkas · Software Engineer",
         "Ringkas · Product Manager",
       ]);
-      // Bizzi (seg-a) first, a gap, then Ringkas SWE (seg-b), Ringkas PM (seg-c) last.
       const track = await page
         .locator(".strip-track span")
         .evaluateAll((spans) => spans.map((span) => span.className));
       expect(track).toEqual(["seg-a", "seg-gap", "seg-b", "seg-c"]);
-      await expect(page.locator(".strip-years span").last()).toHaveText("Now");
-    });
-
-    test("gap label and its tooltip open on focus and close on Escape", async ({ page }) => {
-      await expect(page.locator(".gap-co")).toHaveText("Between roles · SEP–NOV 2022");
-      const tip = page.locator(".gap-tip");
-      await expect(tip).toBeHidden();
-
-      await page.keyboard.press("Shift"); // keyboard modality, so focus is :focus-visible
-      await page.locator(".gap-zone").focus();
-      await expect(tip).toBeVisible();
-      await expect(tip.locator(".tt")).toContainText("Base training");
-
-      await page.keyboard.press("Escape");
-      await expect(tip).toBeHidden();
-    });
-
-    test("gap tooltip opens on hover, also after an unrelated Escape", async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const tip = page.locator(".gap-tip");
-      await page.locator(".gap-zone").hover();
-      await expect(tip).toBeVisible();
-
-      // Pointer away from the strip, Escape pressed elsewhere: the next hover must still open the tooltip.
-      await page.locator(".hero h1").hover();
-      await expect(tip).toBeHidden();
-      await page.keyboard.press("Escape");
-      await page.locator(".gap-zone").hover();
-      await expect(tip).toBeVisible();
+      await expect(page.locator(".strip-years span").last()).toHaveText("Dec 2026");
     });
 
     test("has About section", async ({ page }) => {
       await expect(page.locator("#about")).toBeVisible();
+      await expect(page.locator("#about")).toContainText("Oct 2020 – Dec 2026");
     });
 
     test("has Skills section with Product first", async ({ page }) => {
@@ -96,41 +85,51 @@ test.describe("Portfolio page", () => {
       await expect(page.locator("#skills h3").first()).toHaveText("Product");
       await expect(page.locator("#skills")).toContainText("Support-led discovery");
       await expect(page.locator("#skills")).toContainText("PRD Writing");
+      await expect(page.locator("#skills")).toContainText("API Specs & Integration (REST, GraphQL)");
     });
 
-    test("has Certifications section with all 7 and Education placed below the fold", async ({ page }) => {
+    test("has Certifications section with all 7 and neutral Education copy without non-degree", async ({ page }) => {
       await expect(page.locator(".hero .profile")).not.toContainText("Education");
       await expect(page.locator("#certifications")).toBeVisible();
       await expect(page.locator("#certifications a")).toHaveCount(7);
       await expect(page.locator("#certifications .engline")).toContainText(
-        "Ton Duc Thang University · Software Engineering (Undergraduate coursework, non-degree)"
+        "Ton Duc Thang University · Undergraduate Coursework in Software Engineering",
       );
+      await expect(page.locator("body")).not.toContainText("non-degree");
     });
 
     test("social links use https", async ({ page }) => {
       await expect(page.locator(".hero .bib-actions a", { hasText: "LinkedIn" })).toHaveAttribute(
         "href",
-        /^https:\/\/www\.linkedin\.com\//
+        /^https:\/\/www\.linkedin\.com\//,
       );
-      // Inside the closed "Phone & other profiles" <details>: checked by attribute, not visibility.
       const others = page.locator(".hero .more .socials a");
-      await expect(others).toHaveText(["Telegram", "Zalo", "GitHub"]);
+      await expect(others).toHaveText(["GitHub", "Telegram", "Zalo"]);
       for (const link of await others.all()) {
         await expect(link).toHaveAttribute("href", /^https:\/\//);
       }
     });
 
-    test("resume links point to /resume.pdf", async ({ page, request }) => {
-      const links = page.getByRole("link", { name: /Resume/ });
-      await expect(links).toHaveCount(2);
-      for (const link of await links.all()) {
+    test("both default /resume.pdf and remote /resume-remote.pdf are linked and served as PDFs", async ({
+      page,
+      request,
+    }) => {
+      const defaultLinks = page.getByRole("link", { name: /^Resume \(PDF\)$/ });
+      await expect(defaultLinks).toHaveCount(2);
+      for (const link of await defaultLinks.all()) {
         await expect(link).toHaveAttribute("href", "/resume.pdf");
         await expect(link).toHaveAttribute("target", "_blank");
       }
 
-      const response = await request.get("/resume.pdf");
-      expect(response.status()).toBe(200);
-      expect(response.headers()["content-type"]).toContain("application/pdf");
+      const remoteLink = page.locator('a.remote-cv-link');
+      await expect(remoteLink).toHaveAttribute("href", "/resume-remote.pdf");
+      await expect(remoteLink).toHaveAttribute("target", "_blank");
+
+      for (const pdfPath of ["/resume.pdf", "/resume-remote.pdf"]) {
+        const response = await request.get(pdfPath);
+        expect(response.status()).toBe(200);
+        expect(response.headers()["content-type"]).toContain("application/pdf");
+      }
     });
 
     test("has contact email across hero and footer without stale email", async ({ page }) => {
@@ -240,25 +239,21 @@ test.describe("Theme toggle", () => {
 });
 
 test.describe("Responsive layout", () => {
-  test("desktop: hero and main visible", async ({ page }) => {
+  test("desktop: hero and main visible without horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await expect(page.locator("header.hero")).toBeVisible();
     await expect(page.locator("main")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
   });
 
-  test("mobile: the between-roles divider reads as one sentence", async ({ page }) => {
+  test("mobile: strip hidden and no horizontal overflow at 390x844", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await expect(page.locator(".strip")).toBeHidden();
-    const divider = page.locator("ol.seasons > li.m-break");
-    await expect(divider).toBeVisible();
-    await expect(divider).not.toHaveAttribute("role");
-    await expect(divider.locator("ul")).toHaveCount(0);
-    const text = `${await divider.locator(".ln").textContent()} ${await divider.locator("p").textContent()}`;
-    expect(text.replace(/\s+/g, " ").trim()).toBe(
-      "Between roles · SEP–NOV 2022. Courses completed: React (Udemy, Sep 2022), JavaScript Intermediate (HackerRank, Oct 2022), Go (Udemy, Nov 2022).",
-    );
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
   });
 
   test("mobile: Menu opens and closes after picking a link", async ({ page }) => {

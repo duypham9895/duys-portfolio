@@ -31,6 +31,7 @@ describe("referral tracker worker", () => {
     expect(resolveChannel("/in")).toEqual({ channel: "in", isShortLink: true });
     expect(resolveChannel("/gh/")).toEqual({ channel: "gh", isShortLink: true });
     expect(resolveChannel("/resume.pdf")).toEqual({ channel: "resume_pdf", isShortLink: false });
+    expect(resolveChannel("/resume-remote.pdf")).toEqual({ channel: "resume_pdf", isShortLink: false });
     expect(resolveChannel("/resume-light.pdf")).toEqual({ channel: "resume_pdf", isShortLink: false });
     expect(resolveChannel("/custom-page")).toEqual({ channel: "page", isShortLink: false });
 

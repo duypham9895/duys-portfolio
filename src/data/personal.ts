@@ -29,20 +29,20 @@ export interface Personal {
   };
   readonly socials: readonly Social[];
   readonly resumeUrl: string;
+  readonly remoteResumeUrl: string;
 }
 
 export const personal: Personal = {
   fullName: "Duy Pham",
   title: "Product Manager",
   positioning:
-    "Ex-software engineer shipping B2B AI agents, partner APIs, and digital lending products in Indonesian mortgage (KPR) fintech. Targeting Technical Product Manager roles.",
-  location:
-    "Based in Ho Chi Minh City, Vietnam · Hybrid, Remote, or International Relocation (Visa Sponsorship)",
+    "Ex-software engineer with 5+ years across fintech and B2B SaaS, shipping B2B AI agents, cross-border bank APIs, and digital mortgage (KPR) products across Vietnam, Indonesia, and Saudi Arabia.",
+  location: "Ho Chi Minh City, Vietnam · Hybrid (VN/SEA) & Remote (APAC / Global EOR)",
   languages: ["Vietnamese (Native)", "English (Professional working)"],
-  education: "Ton Duc Thang University · Software Engineering (Undergraduate coursework, non-degree)",
+  education: "Ton Duc Thang University · Undergraduate Coursework in Software Engineering",
   about: {
     opener:
-      "I wrote production backend and ML code for 3.5+ years at Bizzi and Ringkas before moving into product at Ringkas in Aug 2024 — 5+ years in fintech and B2B SaaS overall.",
+      "I wrote production backend and ML code for 3.5+ years at Bizzi and Ringkas before moving into Product at Ringkas in Aug 2024 — 5+ years across fintech and B2B SaaS overall.",
     howIWork: [
       {
         title: "Debug the cause before buying a tool.",
@@ -70,4 +70,5 @@ export const personal: Personal = {
     { title: "Zalo", url: "https://zalo.me/0963769049", icon: "zalo" },
   ],
   resumeUrl: "/resume.pdf",
+  remoteResumeUrl: "/resume-remote.pdf",
 };
