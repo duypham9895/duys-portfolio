@@ -1,7 +1,7 @@
-# Changelog — 2026-12-07 · Tối Ưu Chuyển Đổi P0, Dual CV, OG Card, Chứng Chỉ & Robots.txt (`feat/p0-conversion-polish`)
+# Changelog — 2026-12-07 · Tối Ưu Chuyển Đổi P0, Dual CV, OG Card, Chứng Chỉ & Robots.txt (`PR #43`)
 
 - **Ngày / Date:** 2026-12-07
-- **Nhánh / Branch:** `feat/p0-conversion-polish` (tách từ `e74286d`)
+- **Pull Request:** [`#43`](https://github.com/duypham9895/duys-portfolio/pull/43) (tách từ `e74286d`)
 - **Production Live:** [`duypham.me`](https://www.duypham.me/) · [`resume.pdf`](https://www.duypham.me/resume.pdf) · [`resume-remote.pdf`](https://www.duypham.me/resume-remote.pdf) · [`og-image.png`](https://www.duypham.me/og-image.png?v=2) · [`robots.txt`](https://www.duypham.me/robots.txt)
 
 ---
