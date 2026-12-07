@@ -1,7 +1,7 @@
-# Changelog — 2026-12-07 · Đồng Bộ Khung, Nhóm Công Ty & Viền Thẻ Experience (`fix/experience-bizzi-card-consistency`)
+# Changelog — 2026-12-07 · Đồng Bộ Khung, Nhóm Công Ty & Viền Thẻ Experience (`PR #44`)
 
 - **Ngày / Date:** 2026-12-07
-- **Nhánh / Branch:** `fix/experience-bizzi-card-consistency` (tách từ `01597df`)
+- **Pull Request:** [`#44`](https://github.com/duypham9895/duys-portfolio/pull/44) (tách từ `01597df`)
 - **Production Live:** [`duypham.me/#experience`](https://www.duypham.me/#experience)
 
 ---
