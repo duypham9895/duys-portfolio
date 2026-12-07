@@ -88,42 +88,60 @@ test.describe("Portfolio page", () => {
       await expect(page.locator("#skills")).toContainText("API Specs & Integration (REST, GraphQL)");
     });
 
-    test("has Certifications section with all 7 and neutral Education copy without non-degree", async ({ page }) => {
+    test("has Certifications section with curated default 3 and all 7 in DOM without non-degree", async ({ page }) => {
       await expect(page.locator(".hero .profile")).not.toContainText("Education");
       await expect(page.locator("#certifications")).toBeVisible();
       await expect(page.locator("#certifications a")).toHaveCount(7);
+      const defaultItems = page.locator("#certifications > .grid > .patch > ol.palm li");
+      await expect(defaultItems).toHaveCount(3);
+      await expect(defaultItems.nth(0)).toContainText("Product Management: Foundations & Stakeholder Collaboration");
+      await expect(defaultItems.nth(1)).toContainText("Neural Networks and Deep Learning");
+      await expect(defaultItems.nth(2)).toContainText("React - The Complete Guide");
+      await expect(page.locator("#certifications").getByText("Claude 101")).toBeHidden();
+      await expect(page.locator("#certifications").getByText("Product Management: An Introduction")).toBeHidden();
       await expect(page.locator("#certifications .engline")).toContainText(
         "Ton Duc Thang University · Undergraduate Coursework in Software Engineering",
       );
       await expect(page.locator("body")).not.toContainText("non-degree");
     });
 
-    test("social links use https", async ({ page }) => {
-      await expect(page.locator(".hero .bib-actions a", { hasText: "LinkedIn" })).toHaveAttribute(
-        "href",
-        /^https:\/\/www\.linkedin\.com\//,
-      );
+    test("social links use https and expose LinkedIn and GitHub directly", async ({ page }) => {
+      const profiles = page.locator(".hero .bib-profiles a");
+      await expect(profiles).toHaveCount(2);
+      await expect(profiles.nth(0)).toContainText("LinkedIn");
+      await expect(profiles.nth(0)).toBeVisible();
+      await expect(profiles.nth(0)).toHaveAttribute("href", /^https:\/\/www\.linkedin\.com\//);
+      await expect(profiles.nth(1)).toContainText("GitHub");
+      await expect(profiles.nth(1)).toBeVisible();
+      await expect(profiles.nth(1)).toHaveAttribute("href", /^https:\/\/github\.com\/duypham9895/);
+
+      await expect(page.locator(".hero .more > summary")).toHaveText("Phone, Telegram & Zalo");
       const others = page.locator(".hero .more .socials a");
-      await expect(others).toHaveText(["GitHub", "Telegram", "Zalo"]);
+      await expect(others).toHaveText(["Telegram", "Zalo"]);
       for (const link of await others.all()) {
         await expect(link).toHaveAttribute("href", /^https:\/\//);
       }
     });
 
-    test("both default /resume.pdf and remote /resume-remote.pdf are linked and served as PDFs", async ({
+    test("both /resume.pdf and /resume-remote.pdf are directly visible in hero and footer and served as PDFs", async ({
       page,
       request,
     }) => {
-      const defaultLinks = page.getByRole("link", { name: /^Resume \(PDF\)$/ });
-      await expect(defaultLinks).toHaveCount(2);
-      for (const link of await defaultLinks.all()) {
+      const vnSeaLinks = page.getByRole("link", { name: /^Resume · VN\/SEA \(PDF\)$/ });
+      await expect(vnSeaLinks).toHaveCount(2);
+      for (const link of await vnSeaLinks.all()) {
+        await expect(link).toBeVisible();
         await expect(link).toHaveAttribute("href", "/resume.pdf");
         await expect(link).toHaveAttribute("target", "_blank");
       }
 
-      const remoteLink = page.locator('a.remote-cv-link');
-      await expect(remoteLink).toHaveAttribute("href", "/resume-remote.pdf");
-      await expect(remoteLink).toHaveAttribute("target", "_blank");
+      const remoteLinks = page.getByRole("link", { name: /^Resume · Remote\/EOR \(PDF\)$/ });
+      await expect(remoteLinks).toHaveCount(2);
+      for (const link of await remoteLinks.all()) {
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute("href", "/resume-remote.pdf");
+        await expect(link).toHaveAttribute("target", "_blank");
+      }
 
       for (const pdfPath of ["/resume.pdf", "/resume-remote.pdf"]) {
         const response = await request.get(pdfPath);

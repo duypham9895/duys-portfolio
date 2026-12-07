@@ -242,7 +242,7 @@ describe("labs data", () => {
   });
 
   it("features 3 valid slugs in order with product focus copy", () => {
-    expect(featured).toEqual(["where-money-sleeps", "pm-assessment-gym", "evoyage"]);
+    expect(featured).toEqual(["where-money-sleeps", "haven", "evoyage"]);
     expect(featuredLabs.map((lab) => lab.slug)).toEqual(featured);
     expect(labs.slice(0, 3).map((lab) => lab.slug)).toEqual(featured);
     featuredLabs.forEach((lab) => expect(lab.focus?.length ?? 0).toBeGreaterThan(20));

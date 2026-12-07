@@ -5,7 +5,7 @@ import { featuredLabs, labs } from "../data/labs";
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const word = (n: number): string => WORDS[n] ?? String(n);
 const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-const intro = `Live products built to test fintech, EV, and PM workflows. ${capitalised(word(featuredLabs.length))} of ${word(labs.length)} active builds below.`;
+const intro = `Live products built to test fintech, AI, and EV workflows. ${capitalised(word(featuredLabs.length))} of ${word(labs.length)} active builds below.`;
 ---
 
 <section class="section" id="labs" aria-labelledby="h-labs">

@@ -4,9 +4,24 @@ import { personal } from "../data/personal";
 import { parseMonth } from "../lib/seasonStrip";
 
 const SHOWN = 3;
-const sorted = [...certifications].sort((a, b) => parseMonth(b.date).getTime() - parseMonth(a.date).getTime());
-const recent = sorted.slice(0, SHOWN);
-const older = sorted.slice(SHOWN);
+const FEATURED_SHORT_NAMES = [
+  "Product Management: Foundations & Stakeholder Collaboration",
+  "Neural Networks and Deep Learning",
+  "React - The Complete Guide",
+] as const;
+
+const featured = FEATURED_SHORT_NAMES.map((shortName) => {
+  const cert = certifications.find((item) => item.shortName === shortName);
+  if (!cert) throw new Error(`Unknown featured certification: ${shortName}`);
+  return cert;
+});
+
+const featuredSet = new Set<string>(FEATURED_SHORT_NAMES);
+const remaining = certifications
+  .filter((cert) => !featuredSet.has(cert.shortName))
+  .sort((a, b) => parseMonth(b.date).getTime() - parseMonth(a.date).getTime());
+
+const totalCount = featured.length + remaining.length;
 const year = (date: string): string => date.slice(-4);
 ---
 
@@ -21,18 +36,18 @@ const year = (date: string): string => date.slice(-4);
     <div class="patch span-12 reveal" style="overflow:hidden">
       <div class="palm-head">
         <span class="stripes" aria-hidden="true"></span>
-        <p class="label">{SHOWN} most recent · newest first</p>
+        <p class="label">{SHOWN} selected · technical &amp; PM</p>
       </div>
       <ol class="palm">
-        {recent.map((cert) => (
+        {featured.map((cert) => (
           <li><span class="yr">{year(cert.date)}</span><span><span class="nm">{cert.name}</span><span class="label iss">{cert.organization} · {cert.date}</span></span><a href={cert.credentialUrl} target="_blank" rel="noopener" aria-label={`Verify ${cert.shortName} credential`}>Verify ↗</a></li>
         ))}
       </ol>
-      {older.length > 0 && (
+      {remaining.length > 0 && (
         <details class="palm-all">
-          <summary>Show all ({sorted.length})</summary>
+          <summary>Show all ({totalCount})</summary>
           <ol class="palm" start={SHOWN + 1}>
-            {older.map((cert) => (
+            {remaining.map((cert) => (
               <li><span class="yr">{year(cert.date)}</span><span><span class="nm">{cert.name}</span><span class="label iss">{cert.organization} · {cert.date}</span></span><a href={cert.credentialUrl} target="_blank" rel="noopener" aria-label={`Verify ${cert.shortName} credential`}>Verify ↗</a></li>
             ))}
           </ol>

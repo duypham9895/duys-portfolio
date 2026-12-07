@@ -16,13 +16,16 @@ for (const path of ["/", "/labs/"]) {
       expect(await page.locator('meta[property="og:url"]').getAttribute("content")).toBe(canonical);
     });
 
-    test("og:image points at the shipped 1200x630 card", async ({ page, request }) => {
+    test("og:image and twitter:image point at the shipped 1200x630 card with cache-buster", async ({ page, request }) => {
       const meta = (prop: string) => page.locator(`meta[property="${prop}"]`).getAttribute("content");
       const image = await meta("og:image");
-      expect(image).toBe(`${SITE}/og-image.png`);
+      expect(image).toBe(`${SITE}/og-image.png?v=2`);
+      expect(await page.locator('meta[name="twitter:image"]').getAttribute("content")).toBe(`${SITE}/og-image.png?v=2`);
       expect(await meta("og:image:width")).toBe("1200");
       expect(await meta("og:image:height")).toBe("630");
-      expect(await meta("og:image:alt")).toContain("Duy Pham");
+      const alt = await meta("og:image:alt");
+      expect(alt).toContain("Duy Pham, Product Manager");
+      expect(alt).toContain("Digital Lending");
 
       // Fetch from the local preview server, by path: the production host is checked above.
       const response = await request.get(new URL(new URL(image!).pathname, page.url()).toString());
