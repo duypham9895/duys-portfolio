@@ -61,6 +61,25 @@ test.describe("Portfolio page", () => {
       await expect(page.locator("body")).not.toContainText("Between roles");
     });
 
+    test("desktop experience cards share company headers and identical full-width edges", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const groups = page.locator("#experience .co-group .co");
+      await expect(groups).toHaveText(["Ringkas (PT Ringkas Asia Technology)", "Bizzi Vietnam"]);
+
+      const boxes = await page.locator("#experience .season").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, width: r.width };
+        }),
+      );
+      expect(boxes).toHaveLength(3);
+      for (const box of boxes) {
+        expect(Math.abs(box.left - boxes[0].left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.right - boxes[0].right)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.width - boxes[0].width)).toBeLessThanOrEqual(1);
+      }
+    });
+
     test("career timeline strip runs oldest to newest ending at Dec 2026", async ({ page }) => {
       const names = page.locator(".strip-names span");
       await expect(names).toHaveText([

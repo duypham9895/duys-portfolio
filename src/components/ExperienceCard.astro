@@ -16,10 +16,9 @@ const chronoIndex = (experience: (typeof experiences)[number]): number =>
 const earliest = roleSegments[0]?.experience.startDate;
 const latestEnd = experiences[0]?.endDate ?? "Present";
 
-// Consecutive roles at one company (newest first) share one company header, so a promotion reads as one tenure.
+// Every company tenure opens with a shared header block so single-role and multi-role companies align consistently.
 const sameCompany = (i: number, j: number): boolean =>
   j >= 0 && j < experiences.length && experiences[i].companyName === experiences[j].companyName;
-const inCompanyRun = (i: number): boolean => sameCompany(i, i - 1) || sameCompany(i, i + 1);
 const companyRunDates = (i: number): string => {
   let oldest = i;
   while (sameCompany(i, oldest + 1)) oldest += 1;
@@ -59,21 +58,20 @@ const dateLine = (experience: (typeof experiences)[number]): string =>
   <ol class="seasons">
     {experiences.map((experience, i) => (
       <>
-        {inCompanyRun(i) && !sameCompany(i, i - 1) && (
+        {!sameCompany(i, i - 1) && (
           <li class="co-group">
             <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>
             <span class="label dates">{companyRunDates(i)}</span>
           </li>
         )}
-        <li class:list={["season", "reveal", { lead: i === 0, "in-group": inCompanyRun(i) }]} style={`--band: ${BAND[chronoIndex(experience)]}`}>
+        <li class:list={["season", "reveal", { lead: i === 0 }]} style={`--band: ${BAND[chronoIndex(experience)]}`}>
           <span class="band" aria-hidden="true"></span>
           <div class="season-body">
             <div class="slabel">{experience.tag && <span class="tag-same">{experience.tag}</span>}</div>
             <h3>{experience.jobTitle}</h3>
-            {!inCompanyRun(i) && <a class="co" href={experience.companyUrl} target="_blank" rel="noopener">{experience.companyName}</a>}
             <span class="label dates">{dateLine(experience)}</span>
             {experience.scope && <p class="scope"><span class="label">Scope</span>{experience.scope}</p>}
-            <ul>
+            <ul class:list={{ "cols-3": experience.description.length === 3 }}>
               {experience.description.map((bullet) => <li set:html={renderInline(bullet)} />)}
             </ul>
           </div>
