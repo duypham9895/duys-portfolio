@@ -7,31 +7,26 @@ import { skillGroups } from "../../src/data/skills";
 import { certifications } from "../../src/data/certifications";
 import { labs, featured, featuredLabs } from "../../src/data/labs";
 import { caseStudies } from "../../src/data/caseStudies";
-import { resume } from "../../src/data/resume";
+import { resume, resumeVariants } from "../../src/data/resume";
 
 describe("personal data", () => {
-  it("has correct name", () => {
+  it("has correct name and title", () => {
     expect(personal.fullName).toBe("Duy Pham");
-  });
-
-  it("has correct title", () => {
     expect(personal.title).toBe("Product Manager");
   });
 
-  it("has a positioning line aimed at Technical PM roles", () => {
-    expect(personal.positioning).toContain("Technical Product Manager");
-    expect(personal.positioning).toContain("Indonesian mortgage (KPR) fintech");
+  it("has a positioning line highlighting 5+ years and multi-region fintech/AI delivery", () => {
+    expect(personal.positioning).toContain("5+ years across fintech and B2B SaaS");
+    expect(personal.positioning).toContain("digital mortgage (KPR)");
+    expect(personal.positioning).toContain("Saudi Arabia");
   });
 
-  // INPUTS #5–7, hardcoded here on purpose (INPUTS.md is not committed).
-  it("has location, languages and education exactly as approved", () => {
-    expect(personal.location).toBe(
-      "Based in Ho Chi Minh City, Vietnam · Hybrid, Remote, or International Relocation (Visa Sponsorship)",
-    );
+  it("has clean location, languages and neutral education without visa-sponsorship or non-degree knockouts", () => {
+    expect(personal.location).toBe("Ho Chi Minh City, Vietnam · Hybrid (VN/SEA) & Remote (APAC / Global EOR)");
+    expect(personal.location).not.toMatch(/Visa Sponsorship/i);
     expect(personal.languages.join(" · ")).toBe("Vietnamese (Native) · English (Professional working)");
-    expect(personal.education).toBe(
-      "Ton Duc Thang University · Software Engineering (Undergraduate coursework, non-degree)",
-    );
+    expect(personal.education).toBe("Ton Duc Thang University · Undergraduate Coursework in Software Engineering");
+    expect(personal.education).not.toMatch(/non-degree/i);
   });
 
   it("has an About opener and 3 how-I-work lines", () => {
@@ -64,8 +59,9 @@ describe("personal data", () => {
     });
   });
 
-  it("points to the single resume PDF", () => {
+  it("points to both default and remote resume PDFs", () => {
     expect(personal.resumeUrl).toBe("/resume.pdf");
+    expect(personal.remoteResumeUrl).toBe("/resume-remote.pdf");
   });
 });
 
@@ -74,16 +70,10 @@ describe("experiences data", () => {
     expect(experiences).toHaveLength(3);
   });
 
-  it("exactly one current role (endDate null)", () => {
-    const current = experiences.filter((exp) => exp.endDate === null);
-    expect(current).toHaveLength(1);
-    expect(current[0].companyName).toContain("Ringkas");
-    expect(current[0].jobTitle).toBe("Product Manager");
-  });
-
-  it("PM Ringkas is first (current role)", () => {
+  it("PM Ringkas is first and ended Dec 2026", () => {
     expect(experiences[0].companyName).toContain("Ringkas");
-    expect(experiences[0].endDate).toBeNull();
+    expect(experiences[0].startDate).toBe("Aug 2024");
+    expect(experiences[0].endDate).toBe("Dec 2026");
     expect(experiences[0].jobTitle).toBe("Product Manager");
   });
 
@@ -104,13 +94,13 @@ describe("experiences data", () => {
   });
 
   it("domain is set for PM and Bizzi only", () => {
-    expect(experiences[0].domain).toBe("Indonesian mortgage (KPR) fintech · Digital lending");
+    expect(experiences[0].domain).toBe("Digital mortgage (KPR) fintech · Indonesia & Saudi Arabia");
     expect(experiences[1].domain).toBeUndefined();
     expect(experiences[2].domain).toBe("B2B SaaS / invoice automation");
   });
 
   it("PM role has scope; the Ringkas company header replaces the same-team tag", () => {
-    expect(experiences[0].scope).toContain("Report to the Head of Product");
+    expect(experiences[0].scope).toContain("Reported to the Head of Product");
     expect(experiences[0].tag).toBeUndefined();
   });
 
@@ -153,24 +143,31 @@ describe("skills data", () => {
     ]);
   });
 
-  it("Technical depth has a Tools subhead", () => {
+  it("Technical depth synchronizes REST/GraphQL APIs, Prompt Governance, and Tools", () => {
+    const techTitles = skillGroups[1].skills.map((s) => s.title);
+    expect(techTitles).toContain("API Specs & Integration (REST, GraphQL)");
+    expect(techTitles).toContain("Prompt Governance & Spend Caps");
     const tools = skillGroups[1].subgroups?.find((sub) => sub.heading === "Tools");
     expect(tools?.skills.map((s) => s.title)).toEqual(["Figma", "Postman", "Notion", "Claude Code"]);
   });
 
-  it("drops GitLab, GitHub, Golang and GraphQL", () => {
+  it("drops GitLab, GitHub and Golang standalone chips", () => {
     const titles = skillGroups.flatMap((g) => [...g.skills, ...(g.subgroups ?? []).flatMap((s) => s.skills)]).map(
       (s) => s.title,
     );
-    ["GitLab", "GitHub", "Golang", "GraphQL"].forEach((dropped) => expect(titles).not.toContain(dropped));
+    ["GitLab", "GitHub", "Golang"].forEach((dropped) => expect(titles).not.toContain(dropped));
   });
 });
 
 describe("case studies data", () => {
-  it("has 2 case studies: OCR then Pillar", () => {
+  it("has 2 case studies with TL;DR and inline diagram identifiers", () => {
     expect(caseStudies).toHaveLength(2);
     expect(caseStudies[0].kicker).toContain("OCR");
+    expect(caseStudies[0].diagram).toBe("ocr-pipeline");
+    expect(caseStudies[0].tldr).toHaveLength(3);
     expect(caseStudies[1].kicker).toContain("Pillar");
+    expect(caseStudies[1].diagram).toBe("pillar-governance");
+    expect(caseStudies[1].tldr).toHaveLength(3);
   });
 
   it("case 02 (Pillar, version B) shows the decision with its options", () => {
@@ -218,8 +215,8 @@ describe("certifications data", () => {
 });
 
 describe("labs data", () => {
-  it("has a useful starter catalog", () => {
-    expect(labs.length).toBeGreaterThanOrEqual(4);
+  it("has 8 labs including Haven and WattFlow", () => {
+    expect(labs.length).toBe(8);
   });
 
   it("has unique slugs", () => {
@@ -244,10 +241,11 @@ describe("labs data", () => {
     expect(labs.find((lab) => lab.slug === "easel")?.description).toContain("menstrual-cycle");
   });
 
-  it("features 3 valid slugs in order, matching the first 3 startlist rows", () => {
+  it("features 3 valid slugs in order with product focus copy", () => {
     expect(featured).toEqual(["where-money-sleeps", "pm-assessment-gym", "evoyage"]);
     expect(featuredLabs.map((lab) => lab.slug)).toEqual(featured);
     expect(labs.slice(0, 3).map((lab) => lab.slug)).toEqual(featured);
+    featuredLabs.forEach((lab) => expect(lab.focus?.length ?? 0).toBeGreaterThan(20));
   });
 });
 
@@ -262,18 +260,24 @@ describe("resume copy", () => {
     const combined = [
       personal.title,
       personal.positioning,
+      personal.location,
       personal.education,
       personal.about.opener,
       ...personal.about.howIWork.map((h) => `${h.title} ${h.body}`),
       ...caseStudies.flatMap((cs) => [
         cs.kicker,
         cs.tagline,
+        ...cs.tldr.map((t) => `${t.label} ${t.value}`),
         ...cs.rows.flatMap((r) => [...r.paragraphs, r.side?.body ?? ""]),
       ]),
       ...experiences.flatMap((exp) => [exp.jobTitle, exp.scope ?? "", ...exp.description]),
       resume.titleLine,
-      resume.summary,
+      resumeVariants.default.locationLine,
+      resumeVariants.default.summary,
+      resumeVariants.remote.locationLine,
+      resumeVariants.remote.summary,
       ...resume.roles.flatMap((role) => [role.scope ?? "", ...role.bullets]),
+      ...resume.builds.map((b) => `${b.name} ${b.urlLabel} ${b.summary}`),
       ...resume.skillLines.map((s) => `${s.label}: ${s.text}`),
     ].join("\n");
     expect(combined).not.toMatch(/\bAssociate\b/i);
@@ -285,9 +289,12 @@ describe("resume copy", () => {
     expect(combined).not.toMatch(/\b55(?:-case)?\b/i);
     expect(combined).not.toMatch(/\bin\s+37\b/i);
     expect(combined).not.toMatch(/\b300\+\s*commits?\b/i);
+    expect(combined).not.toMatch(/Visa Sponsorship/i);
+    expect(combined).not.toMatch(/non-degree/i);
   });
 
-  it("every resume line appears verbatim in the approved resume text", () => {
+  it("every default resume line appears verbatim (sans markdown bold) in the approved resume text", () => {
+    const stripBold = (text: string): string => text.replace(/\*\*/g, "");
     const lines = [
       resume.titleLine,
       resume.locationLine,
@@ -296,8 +303,9 @@ describe("resume copy", () => {
       ...resume.roles.flatMap((role) => [
         ...(role.scope ? [`Scope: ${role.scope}`] : []),
         ...(role.context ? [role.context] : []),
-        ...role.bullets,
+        ...role.bullets.map(stripBold),
       ]),
+      ...resume.builds.map((build) => `${build.name} (${build.urlLabel}): ${stripBold(build.summary)}`),
       ...resume.skillLines.map((line) => `${line.label}: ${line.text}`),
       resume.education,
     ];

@@ -173,11 +173,7 @@ strong { font-weight: 700; }
   margin: 14px 0 0; font-weight: 800; font-stretch: 125%;
   font-size: clamp(44px, 7.2vw, 100px); line-height: .88; letter-spacing: -.012em; text-transform: uppercase;
 }
-.bib-lower { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px; margin-top: 24px; align-items: start; }
-/* v2: the 2020 numeral is demoted — smaller than the h1, smaller than any proof figure */
-.bib-no { border-right: 2px solid var(--bib-ink); padding: 4px 22px 4px 0; }
-.bib-no .num { display: block; font-weight: 800; font-stretch: 62%; font-size: 32px; line-height: .9; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-.bib-no .label { color: var(--bib-muted); display: block; font-size: 10.5px; }
+.bib-lower { margin-top: 22px; }
 .bib-id h1 { margin: 0; font-weight: 800; font-size: 40px; line-height: 1.05; letter-spacing: -.015em; }
 .bib-id .pos { margin: 10px 0 0; font-size: 18px; line-height: 1.45; font-weight: 600; max-width: 46ch; }
 .bib-id .sub { margin: 8px 0 0; color: var(--bib-muted); font-size: 15px; line-height: 1.45; }
@@ -220,6 +216,7 @@ strong { font-weight: 700; }
 .more[open] > summary::after { content: "\2212"; }
 .more[open] > summary, .more > summary:hover { border-color: var(--text); }
 .more-body { margin-top: 14px; display: grid; gap: 12px; }
+.remote-cv-link { display: inline-flex; align-items: center; min-height: 28px; font: 500 12px/1.4 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
 .socials { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .socials a {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
@@ -287,6 +284,26 @@ h2.h {
 .case-stat .big { display: block; font-weight: 800; font-stretch: 100%; font-size: clamp(40px, 5.4vw, 76px); line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .case-stat .big.word { font-stretch: 112%; font-size: clamp(30px, 3.4vw, 46px); text-transform: uppercase; }
 .case-stat .label { display: block; margin: 10px 0 0; }
+.case-tldr {
+  list-style: none; margin: 0; padding: 18px 40px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px;
+  border-bottom: 1px solid var(--border); background: var(--bg);
+}
+.case-tldr li { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.case-tldr span:last-child { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text); }
+.case-diagram { margin: 0; padding: 20px 40px 18px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.diagram-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.diagram-wrap svg { display: block; width: 100%; min-width: 540px; height: auto; }
+.diagram-cap { display: block; margin-top: 10px; }
+.svg-kicker { font: 500 10.5px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; fill: var(--muted); }
+.svg-kicker.svg-accent { fill: var(--accent); font-weight: 600; }
+.svg-node { fill: var(--bg); stroke: var(--border-strong); stroke-width: 1.25; }
+.svg-bar-accent { fill: var(--accent); }
+.svg-bar-yellow { fill: var(--accent-2); }
+.svg-title { font: 700 12.5px/1.2 "Archivo", sans-serif; fill: var(--text); }
+.svg-sub { font: 400 11px/1.2 "Archivo", sans-serif; fill: var(--muted); }
+.svg-arrow { stroke: var(--border-strong); stroke-width: 1.5; fill: none; }
+.svg-arrowhead { fill: var(--border-strong); }
 .case-body { margin: 0; }
 .crow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 20px 40px; border-bottom: 1px solid var(--border); }
 .crow:last-child { border-bottom: 0; }
@@ -465,6 +482,8 @@ h2.h {
   .strip { display: none; }
   .case-head { grid-template-columns: 1fr; padding: 26px 28px 22px; }
   .case-stat { text-align: left; }
+  .case-tldr { grid-template-columns: 1fr; padding: 16px 28px; gap: 10px; }
+  .case-diagram { padding: 18px 28px 16px; }
   .crow { grid-template-columns: 1fr; gap: 6px; padding: 18px 28px; }
   .arch { grid-template-columns: 1fr; }
   /* start list -> cards */
@@ -490,9 +509,7 @@ h2.h {
   .bib .stripes { height: 6px; }
   .bib-top .label { font-size: 10.5px; letter-spacing: .1em; }
   .bib-name { font-size: 44px; margin-top: 12px; }
-  .bib-lower { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
-  .bib-no { border-right: 0; padding: 0; display: flex; align-items: baseline; gap: 10px; }
-  .bib-no .num { font-size: 22px; margin: 0; }
+  .bib-lower { margin-top: 16px; }
   .bib-id h1 { font-size: 27px; }
   .bib-id .pos { font-size: 16px; }
   .bib-id .sub { font-size: 14px; }
@@ -512,6 +529,8 @@ h2.h {
   .section { padding-top: 64px; }
   h2.h { font-size: 33px; font-stretch: 108%; }
   .case-head { padding: 22px 20px 20px; }
+  .case-tldr { padding: 14px 20px; }
+  .case-diagram { padding: 16px 20px 14px; }
   .crow { padding: 16px 20px; }
   .crow dd { font-size: 15px; }
   .season-body { padding: 22px 20px 24px; }
@@ -528,41 +547,6 @@ h2.h {
   .hiw li::before { font-size: 24px; }
   .footer-cta .btn { flex: 1 1 140px; }
 }
-
-/* ============ EXPERIENCE STRIP · GAP LABEL (pick B) ============ */
-/* One-line label above the gap, a darker dashed line with end ticks, and a "Base training" tooltip
-   that opens above the strip. The pointer can move onto it and Escape dismisses it (WCAG 1.4.13). */
-.strip { position: relative; }
-.strip-callout { position: relative; height: 22px; }
-.gap-co { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding-bottom: 8px;
-  font: 500 11px/1.3 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.gap-co::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 5px; background: var(--border-strong); }
-.seg-gap { position: relative; background: repeating-linear-gradient(to right, var(--border-strong) 0 4px, transparent 4px 8px); }
-.seg-gap::before, .seg-gap::after { content: ""; position: absolute; top: -2.5px; width: 1.5px; height: 7px; background: var(--border-strong); }
-.seg-gap::before { left: 0; } .seg-gap::after { right: 0; }
-/* hover/focus zone covers label + track */
-.gap-zone { position: absolute; top: 0; height: 36px; width: 220px; transform: translateX(-50%);
-  margin: 0; padding: 0; border: 0; background: transparent; cursor: default; }
-.gap-tip { display: none; position: absolute; bottom: calc(100% + 10px); transform: translateX(-50%); width: 340px; z-index: 5;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 14px 13px; }
-.gap-tip::before { content: ""; position: absolute; bottom: -6px; left: 50%; width: 10px; height: 10px; background: var(--surface);
-  border-right: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); transform: translateX(-50%) rotate(45deg); }
-.gap-tip::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; } /* hover bridge onto the tooltip */
-.gap-zone:hover ~ .gap-tip, .gap-zone:focus-visible ~ .gap-tip, .gap-tip:hover { display: block; }
-.strip.dismissed .gap-tip { display: none !important; }
-.gap-tip .tt { display: block; font: 500 11px/1.3 "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--text); margin-bottom: 6px; }
-.gap-tip p, .m-break p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; color: var(--text); }
-.gap-courses { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
-.gap-courses li { font-size: 13px; line-height: 1.4; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
-.gap-courses li::before { content: none; }
-.gap-courses b { font: 500 11px/1.6 "IBM Plex Mono", monospace; letter-spacing: .06em; color: var(--muted); font-weight: 500; text-transform: uppercase; }
-/* below 900px, and on touch screens with no hover, the strip hides and a divider row carries the same text */
-.m-break { display: none; grid-column: 1 / -1; padding: 10px 0 12px; border-top: 1.5px dashed var(--border-strong); }
-.m-break .ln { display: block; font: 500 11px/1.4 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.m-break p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.m-break .gap-courses li { padding-left: 0; color: var(--muted); }
-@media (max-width: 900px) { .m-break { display: block; } }
-@media (hover: none) { .strip { display: none; } .m-break { display: block; } }
 
 /* ============ LABS PAGE additions ============ */
 .lhero { padding: 8px 0 8px; }

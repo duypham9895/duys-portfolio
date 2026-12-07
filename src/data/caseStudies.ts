@@ -25,6 +25,13 @@ export interface CaseRow {
   readonly side?: CaseSideTrack;
 }
 
+export interface CaseTldr {
+  readonly label: string;
+  readonly value: string;
+}
+
+export type CaseDiagramId = "ocr-pipeline" | "pillar-governance";
+
 export interface CaseStudy {
   readonly id: string;
   readonly kicker: string;
@@ -36,16 +43,24 @@ export interface CaseStudy {
     /** True when the stat is a word, not a number. */
     readonly word?: boolean;
   };
+  readonly tldr: readonly CaseTldr[];
+  readonly diagram: CaseDiagramId;
   readonly rows: readonly CaseRow[];
 }
 
 export const caseStudies: readonly CaseStudy[] = [
   {
     id: "case1",
-    kicker: "Case 01 · Ringkas · OCR",
+    kicker: "Case 01 · Ringkas · OCR Pipeline",
     title: "Fix the cause, not the vendor: an OCR investigation",
     tagline: "A second OCR vendor was in integration. I debugged the live pipeline in parallel.",
     stat: { value: "~40% → ~89%", label: "OCR success rate" },
+    tldr: [
+      { label: "Role", value: "Product Manager (ex-SWE) · Owned vendor PRD & pipeline root-cause trace" },
+      { label: "Key call", value: "Debugged live upload logs in parallel instead of buying a second OCR vendor" },
+      { label: "Outcome", value: "~40% → ~89% ID-card OCR success; kept existing vendor, cancelled 2nd integration" },
+    ],
+    diagram: "ocr-pipeline",
     rows: [
       {
         label: "Context",
@@ -99,6 +114,12 @@ export const caseStudies: readonly CaseStudy[] = [
     tagline:
       "Pillar is Ringkas's B2B AI-agent platform. The hardest call was how much prompt control enterprise partners get.",
     stat: { value: "In production", label: "Powers demos & enterprise tenders", word: true },
+    tldr: [
+      { label: "Role", value: "Product Manager · Owned Pillar Portal requirements & governance model" },
+      { label: "Key call", value: "Locked base prompt, model & tools; exposed scoped extension layer for partners" },
+      { label: "Outcome", value: "Live in production for demos & enterprise tenders; chat-widget SDK rolling out" },
+    ],
+    diagram: "pillar-governance",
     rows: [
       {
         label: "Context",

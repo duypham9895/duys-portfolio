@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
+import { resumeVariants, type ResumeVariant } from "../../src/data/resume";
 import { BANNED, findViolations, loadPrivateTerms } from "../../src/lib/contentRules";
 import { extractBodyText } from "./bodyText";
 import { assertOnePage, renderPdf } from "./render";
@@ -7,10 +8,9 @@ import { renderTemplate } from "./template";
 import { transform } from "./transform";
 
 const PUBLIC_DIR = join(process.cwd(), "public");
-const RESUME_PATH = join(PUBLIC_DIR, "resume.pdf");
-const OVERFLOW_PATH = join(PUBLIC_DIR, "resume.overflow.pdf");
-/** Identical copies so links to the old light/dark files keep working. */
+/** Identical copies of the default resume so links to the old light/dark files keep working. */
 const LEGACY_PATHS = [join(PUBLIC_DIR, "resume-light.pdf"), join(PUBLIC_DIR, "resume-dark.pdf")];
+const VARIANTS: readonly ResumeVariant[] = ["default", "remote"];
 
 function assertCleanText(html: string): void {
   const privateTerms = loadPrivateTerms();
@@ -22,27 +22,38 @@ function assertCleanText(html: string): void {
   }
 }
 
-async function generate(): Promise<void> {
-  const html = renderTemplate(transform());
+async function generateVariant(variant: ResumeVariant): Promise<void> {
+  const { filename } = resumeVariants[variant];
+  const outPath = join(PUBLIC_DIR, filename);
+  const overflowPath = join(PUBLIC_DIR, `resume.${variant}.overflow.pdf`);
+
+  const html = renderTemplate(transform(variant));
   assertCleanText(html);
 
   const pdf = await renderPdf(html);
-  if (!existsSync(PUBLIC_DIR)) {
-    mkdirSync(PUBLIC_DIR, { recursive: true });
-  }
-
   try {
     assertOnePage(pdf);
   } catch (error) {
-    writeFileSync(OVERFLOW_PATH, pdf);
-    console.error(`Over-length render written to ${OVERFLOW_PATH}`);
+    writeFileSync(overflowPath, pdf);
+    console.error(`Over-length render written to ${overflowPath}`);
     throw error;
   }
 
-  writeFileSync(RESUME_PATH, pdf);
-  LEGACY_PATHS.forEach((path) => copyFileSync(RESUME_PATH, path));
-  rmSync(OVERFLOW_PATH, { force: true });
-  console.log(`Resume PDF (1 page) generated at ${RESUME_PATH}`);
+  writeFileSync(outPath, pdf);
+  if (variant === "default") {
+    LEGACY_PATHS.forEach((path) => copyFileSync(outPath, path));
+  }
+  rmSync(overflowPath, { force: true });
+  console.log(`Resume PDF (${variant}, 1 page) generated at ${outPath}`);
+}
+
+async function generate(): Promise<void> {
+  if (!existsSync(PUBLIC_DIR)) {
+    mkdirSync(PUBLIC_DIR, { recursive: true });
+  }
+  for (const variant of VARIANTS) {
+    await generateVariant(variant);
+  }
 }
 
 generate().catch((error) => {

@@ -11,6 +11,8 @@ export interface LabProject {
   readonly githubUrl: string;
   readonly updatedAt: string;
   readonly accent: string;
+  /** Product question or engineering focus highlighted on the home preview. */
+  readonly focus?: string;
 }
 
 export const labs: readonly LabProject[] = [
@@ -26,6 +28,7 @@ export const labs: readonly LabProject[] = [
     githubUrl: "https://github.com/duypham9895/where-money-sleeps",
     updatedAt: "2026-11-12",
     accent: "#ebb553",
+    focus: "Visualizes Vietnam's card clearing, interbank settlement, and double-entry ledgers so product & ops teams can trace fund movement.",
   },
   {
     name: "PM Bench",
@@ -39,6 +42,7 @@ export const labs: readonly LabProject[] = [
     githubUrl: "https://github.com/duypham9895/pm-assessment-gym",
     updatedAt: "2026-10-27",
     accent: "#b8541f",
+    focus: "Tests whether timed analytical drills with step-by-step weak-spot tracking improve PM case-math speed.",
   },
   {
     name: "EVoyage",
@@ -52,6 +56,7 @@ export const labs: readonly LabProject[] = [
     githubUrl: "https://github.com/duypham9895/evoyage",
     updatedAt: "2026-10-01",
     accent: "#2f9e8f",
+    focus: "Built with Claude Code to validate route-level battery-range math and charging-stop planning for intercity EV trips.",
   },
   {
     name: "Haven",

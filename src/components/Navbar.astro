@@ -3,18 +3,18 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 // Home only. Rendered on "/", so in-page anchors are enough.
 const links = [
-  { href: "#work", label: "Work", menuLabel: "Selected work" },
+  { href: "#work", label: "Work", menuLabel: "Case studies" },
+  { href: "#labs", label: "Builds", menuLabel: "Shipped builds" },
   { href: "#experience", label: "Experience" },
   { href: "#about", label: "About" },
   { href: "#skills", label: "Skills" },
-  { href: "#labs", label: "Labs" },
-  { href: "#certifications", label: "Certifications" },
+  { href: "#certifications", label: "Credentials" },
 ] as const;
 ---
 
 <nav class="navbar" aria-label="Sections">
   <div class="wrap">
-    <a class="nav-id" href="#top">DUY PHAM<small>PM · RINGKAS</small></a>
+    <a class="nav-id" href="#top">DUY PHAM<small>PM · AI &amp; FINTECH</small></a>
     <ul class="nav-links">
       {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
     </ul>

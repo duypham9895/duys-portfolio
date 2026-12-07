@@ -5,20 +5,20 @@ import { featuredLabs, labs } from "../data/labs";
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const word = (n: number): string => WORDS[n] ?? String(n);
 const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-const intro = `Side builds to test product questions. ${capitalised(word(featuredLabs.length))} of ${word(labs.length)} below.`;
+const intro = `Live products built to test fintech, EV, and PM workflows. ${capitalised(word(featuredLabs.length))} of ${word(labs.length)} active builds below.`;
 ---
 
 <section class="section" id="labs" aria-labelledby="h-labs">
   <div class="sec-head">
     <div>
-      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">05 · Start list</span></div>
-      <h2 class="h" id="h-labs">Labs</h2>
+      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">Self-directed builds · Built with Claude Code</span></div>
+      <h2 class="h" id="h-labs">Shipped Builds</h2>
     </div>
   </div>
   <p class="labs-intro">{intro}</p>
 
   <table class="startlist">
-    <caption class="sr-only">Selected side projects: number, project, status, last updated, links</caption>
+    <caption class="sr-only">Selected live side builds: number, project, status, last updated, links</caption>
     <thead>
       <tr>
         <th scope="col" class="label">No.</th>
@@ -29,8 +29,8 @@ const intro = `Side builds to test product questions. ${capitalised(word(feature
       </tr>
     </thead>
     <tbody>
-      {featuredLabs.map((project, i) => <LabCard project={project} index={i + 1} />)}
+      {featuredLabs.map((project, i) => <LabCard project={project} index={i + 1} showFocus />)}
     </tbody>
   </table>
-  <div class="alllabs"><a class="btn btn-ghost" href="/labs">All labs ({labs.length}) →</a></div>
+  <div class="alllabs"><a class="btn btn-ghost" href="/labs">All builds ({labs.length}) →</a></div>
 </section>

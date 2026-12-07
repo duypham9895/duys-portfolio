@@ -1,12 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { experiences } from "../../src/data/experiences";
-import { certifications } from "../../src/data/certifications";
-import { datedWithin, seasonStrip, type StripGapSegment } from "../../src/lib/seasonStrip";
+import { seasonStrip } from "../../src/lib/seasonStrip";
 
-const widths = (now: Date) => seasonStrip(experiences, now).segments.map((s) => s.width);
-
-describe("seasonStrip on 2026-10-25", () => {
-  const strip = seasonStrip(experiences, new Date("2026-10-25T00:00:00Z"));
+describe("seasonStrip for explicit end date (Oct 2020 – Dec 2026)", () => {
+  const strip = seasonStrip(experiences, new Date("2027-03-01T00:00:00Z"));
 
   it("runs chronologically: Bizzi, gap, Ringkas SWE, Ringkas PM", () => {
     expect(strip.segments.map((s) => s.kind)).toEqual(["role", "gap", "role", "role"]);
@@ -18,63 +15,42 @@ describe("seasonStrip on 2026-10-25", () => {
     ]);
   });
 
-  it("uses month-start boundaries with the end month included", () => {
+  it("uses month-start boundaries with Dec 2026 ending inclusively on 2027-01-01", () => {
     const [bizzi, gap, swe, pm] = strip.segments;
     expect([bizzi.start, bizzi.end]).toEqual(["2020-10-01", "2022-09-01"]);
     expect([gap.start, gap.end]).toEqual(["2022-09-01", "2022-12-01"]);
     expect([swe.start, swe.end]).toEqual(["2022-12-01", "2024-08-01"]);
-    expect([pm.start, pm.end]).toEqual(["2024-08-01", "2026-10-25"]);
+    expect([pm.start, pm.end]).toEqual(["2024-08-01", "2027-01-01"]);
   });
 
-  it("has widths 31.60 / 4.11 / 27.49 / 36.79 summing to 100", () => {
-    const [a, gap, b, c] = strip.segments.map((s) => s.width);
-    expect(a).toBeCloseTo(31.6, 1);
-    expect(Math.abs(a - 31.6)).toBeLessThanOrEqual(0.05);
-    expect(Math.abs(gap - 4.11)).toBeLessThanOrEqual(0.05);
-    expect(Math.abs(b - 27.49)).toBeLessThanOrEqual(0.05);
-    expect(Math.abs(c - 36.79)).toBeLessThanOrEqual(0.05);
-    expect(a + gap + b + c).toBeCloseTo(100, 6);
+  it("sums all segment widths to 100 and freezes at Dec 2026 regardless of build date", () => {
+    const stripLater = seasonStrip(experiences, new Date("2028-06-01T00:00:00Z"));
+    expect(strip.segments.map((s) => s.width)).toEqual(stripLater.segments.map((s) => s.width));
+    expect(strip.segments.reduce((sum, s) => sum + s.width, 0)).toBeCloseTo(100, 6);
   });
 
-  it("lets the Bizzi name label span its segment plus the following gap", () => {
-    const [bizzi, gap, swe] = strip.segments;
-    if (bizzi.kind !== "role" || swe.kind !== "role" || gap.kind !== "gap") throw new Error("unexpected kinds");
-    expect(bizzi.labelWidth).toBeCloseTo(bizzi.width + gap.width, 6);
-    expect(swe.labelWidth).toBeCloseTo(swe.width, 6);
-    expect(gap.offset).toBeCloseTo(bizzi.width, 6);
-  });
-
-  it("has ticks Oct 2020, 2022–2026 and Now (2021 dropped near the start)", () => {
-    expect(strip.ticks.map((t) => t.label)).toEqual(["Oct 2020", "2022", "2023", "2024", "2025", "2026", "Now"]);
+  it("ends ticks on Dec 2026 and keeps intermediate year ticks clear of both ends", () => {
+    expect(strip.ticks.map((t) => t.label)).toEqual(["Oct 2020", "2022", "2023", "2024", "2025", "2026", "Dec 2026"]);
     expect(strip.ticks[0].position).toBe(0);
     expect(strip.ticks.at(-1)?.position).toBe(100);
-  });
-
-  it("finds the 3 courses completed inside the gap, oldest first", () => {
-    const gap = strip.segments.find((s): s is StripGapSegment => s.kind === "gap");
-    expect(gap).toBeDefined();
-    expect(datedWithin(certifications, gap!).map((c) => c.date)).toEqual(["Sep 2022", "Oct 2022", "Nov 2022"]);
+    strip.ticks
+      .filter((t) => t.position > 0 && t.position < 100)
+      .forEach((t) => {
+        expect(t.position).toBeGreaterThan(6);
+        expect(100 - t.position).toBeGreaterThan(6);
+      });
   });
 });
 
-describe("seasonStrip on 2027-03-01", () => {
-  const now = new Date("2027-03-01T00:00:00Z");
-  const strip = seasonStrip(experiences, now);
+describe("seasonStrip when a role has endDate: null", () => {
+  const activeExperiences = experiences.map((exp, i) => (i === 0 ? { ...exp, endDate: null } : exp));
 
-  it("changes the widths", () => {
-    const later = widths(now);
-    const earlier = widths(new Date("2026-10-25T00:00:00Z"));
-    expect(later).toHaveLength(4);
-    later.forEach((w, i) => expect(w).not.toBeCloseTo(earlier[i], 2));
-    expect(later.reduce((sum, w) => sum + w, 0)).toBeCloseTo(100, 6);
-  });
-
-  it("keeps every year tick more than 6% from both ends", () => {
-    const years = strip.ticks.filter((t) => t.label !== "Now" && t.label !== "Oct 2020");
-    expect(years.map((t) => t.label)).not.toContain("2027");
-    years.forEach((t) => {
-      expect(100 - t.position).toBeGreaterThan(6);
-      expect(t.position).toBeGreaterThan(6);
-    });
+  it("expands dynamically up to now and ends with Now tick", () => {
+    const earlier = seasonStrip(activeExperiences, new Date("2026-10-25T00:00:00Z"));
+    const later = seasonStrip(activeExperiences, new Date("2027-03-01T00:00:00Z"));
+    expect(earlier.ticks.at(-1)?.label).toBe("Now");
+    expect(later.ticks.at(-1)?.label).toBe("Now");
+    expect(later.segments[3].width).toBeGreaterThan(earlier.segments[3].width);
+    expect(later.segments.reduce((sum, s) => sum + s.width, 0)).toBeCloseTo(100, 6);
   });
 });

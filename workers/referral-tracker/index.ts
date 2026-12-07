@@ -83,7 +83,7 @@ const SHORT_LINK_CHANNELS: Readonly<Record<string, TrackedChannel>> = {
   "/gh": "gh",
 };
 
-const RESUME_PATHS = new Set(["/resume.pdf", "/resume-light.pdf", "/resume-dark.pdf"]);
+const RESUME_PATHS = new Set(["/resume.pdf", "/resume-remote.pdf", "/resume-light.pdf", "/resume-dark.pdf"]);
 
 const IGNORED_PREFIXES = ["/_astro/", "/fonts/", "/icons/", "/cdn-cgi/", "/__radar"];
 const IGNORED_EXACT = new Set([

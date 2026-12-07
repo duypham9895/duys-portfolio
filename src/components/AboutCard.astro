@@ -8,13 +8,14 @@ const chronological = [...experiences].sort(
   (a, b) => parseMonth(a.startDate).getTime() - parseMonth(b.startDate).getTime(),
 );
 const companies = [...new Set(chronological.map((experience) => experience.shortCompany))];
-const span = `${chronological[0]?.startDate} – now · ${companies.join(" → ")}`;
+const latestEnd = experiences[0]?.endDate ?? "Present";
+const span = `${chronological[0]?.startDate} – ${latestEnd} · ${companies.join(" → ")}`;
 ---
 
 <section class="section" id="about" aria-labelledby="h-about">
   <div class="sec-head">
     <div>
-      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">03 · How I work</span></div>
+      <div class="sec-kicker"><span class="stripes mini" aria-hidden="true"></span><span class="label">How I work</span></div>
       <h2 class="h" id="h-about">About</h2>
     </div>
   </div>

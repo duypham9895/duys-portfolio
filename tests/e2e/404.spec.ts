@@ -8,7 +8,7 @@ test.describe("404 page", () => {
 
   test("renders Kit Room v2 off-route copy without errors", async ({ page }) => {
     await expect(page).toHaveTitle("404 — Duy Pham");
-    await expect(page.locator(".sec-kicker .label")).toHaveText("404 · Off route");
+    await expect(page.locator(".sec-kicker .label")).toHaveText("404 · Not found");
     await expect(page.locator("h1")).toHaveText("Page not found");
     await expect(page.locator(".labs-intro")).toHaveText("This page does not exist or has moved.");
     await expect(page.locator("img")).toHaveCount(0);
