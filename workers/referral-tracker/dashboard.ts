@@ -407,7 +407,7 @@ export async function renderDashboardPage(
   const channelOrder = [
     { key: "home", label: "🏠 Home (/)", color: "#1B39C9" },
     { key: "cv", label: "📄 CV Short-link (/cv)", color: "#F5C400" },
-    { key: "resume_pdf", label: "📥 Resume PDF (/resume.pdf)", color: "#F5C400" },
+    { key: "resume_pdf", label: "📥 Resume PDF (duypham.cv / PDF)", color: "#F5C400" },
     { key: "in", label: "💼 LinkedIn (/in)", color: "#1B39C9" },
     { key: "labs", label: "🧪 Labs (/labs)", color: "#2F9E8F" },
     { key: "gh", label: "🐙 GitHub (/gh)", color: "#5A5A60" },

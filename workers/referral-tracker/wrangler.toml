@@ -3,12 +3,14 @@ main = "index.ts"
 compatibility_date = "2025-02-01"
 workers_dev = false
 
-# Intercept all page views, short-link hops, and PDF downloads across duypham.me
+# Intercept all page views, short-link hops, and PDF downloads across duypham.me & duypham.cv
 routes = [
   { pattern = "www.duypham.me/*", zone_name = "duypham.me" },
   { pattern = "duypham.me/cv*", zone_name = "duypham.me" },
   { pattern = "duypham.me/in*", zone_name = "duypham.me" },
   { pattern = "duypham.me/gh*", zone_name = "duypham.me" },
+  { pattern = "duypham.cv/*", zone_name = "duypham.cv" },
+  { pattern = "www.duypham.cv/*", zone_name = "duypham.cv" },
 ]
 
 # Structured logs in Cloudflare Dashboard -> Workers & Pages -> Observability (Free tier: 0.5 GB/day)
