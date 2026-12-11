@@ -103,10 +103,48 @@ const BOT_PATTERN =
 const REDIRECT_COOKIE = "__cf_ref_hop=1";
 const RADAR_IGNORE_COOKIE = "__cf_radar_ignore=1";
 
+const CV_APEX_HOST = "duypham.cv";
+const CV_WWW_HOST = "www.duypham.cv";
+const PORTFOLIO_ORIGIN = "https://www.duypham.me";
+const CV_PROXY_HEADER = "x-cv-proxy";
+const CV_FAVICON_PATHS = new Set(["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png"]);
+
+interface CvVariantTarget {
+  readonly upstreamPath: string;
+  readonly downloadFilename: string;
+  readonly trackedPath: string;
+}
+
+const CV_HOST_VARIANTS: Readonly<Record<string, CvVariantTarget>> = {
+  "/vn": {
+    upstreamPath: "/resume.pdf",
+    downloadFilename: "Duy-Pham-Product-Manager-CV.pdf",
+    trackedPath: "duypham.cv/vn",
+  },
+  "/remote": {
+    upstreamPath: "/resume-remote.pdf",
+    downloadFilename: "Duy-Pham-Product-Manager-CV-Remote.pdf",
+    trackedPath: "duypham.cv/remote",
+  },
+};
+
+export function isCvHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === CV_APEX_HOST || lower === CV_WWW_HOST;
+}
+
+export function resolveCvGeoRedirectPath(country: string | null | undefined): "/vn" | "/remote" {
+  if (!country || country.trim().length === 0) return "/vn";
+  return country.trim().toUpperCase() === "VN" ? "/vn" : "/remote";
+}
+
 function cookieDomainAttr(hostname: string): string {
   const lower = hostname.toLowerCase();
   if (lower === "duypham.me" || lower.endsWith(".duypham.me")) {
     return "; Domain=.duypham.me";
+  }
+  if (lower === CV_APEX_HOST || lower.endsWith(`.${CV_APEX_HOST}`)) {
+    return `; Domain=.${CV_APEX_HOST}`;
   }
   return "";
 }
@@ -219,14 +257,19 @@ export function formatLocationField(event: ReferralEvent): string {
   return `${flag} ${withPostal}`;
 }
 
-export function buildEvent(request: CfRequest, channel: TrackedChannel, now: Date = new Date()): ReferralEvent {
+export function buildEvent(
+  request: CfRequest,
+  channel: TrackedChannel,
+  now: Date = new Date(),
+  pathOverride?: string,
+): ReferralEvent {
   const url = new URL(request.url);
   const userAgent = request.headers.get("user-agent");
   const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for");
   return {
     type: "referral_hit",
     channel,
-    path: url.pathname,
+    path: pathOverride ?? url.pathname,
     query: url.search ? url.search : null,
     method: request.method,
     visitorId: computeVisitorId(ip, userAgent),
@@ -355,6 +398,150 @@ export async function recordVisit(
   }
 }
 
+function buildRadarToggleResponse(hostname: string, toggle: "off" | "on", redirectTarget: string): Response {
+  const domainAttr = cookieDomainAttr(hostname);
+  const cookie =
+    toggle === "off"
+      ? `${RADAR_IGNORE_COOKIE}; Max-Age=31536000; Path=/${domainAttr}; HttpOnly; SameSite=Lax; Secure`
+      : `__cf_radar_ignore=; Max-Age=0; Path=/${domainAttr}; HttpOnly; SameSite=Lax; Secure`;
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: redirectTarget,
+      "Cache-Control": "no-store",
+      "Set-Cookie": cookie,
+    },
+  });
+}
+
+async function scheduleVisit(
+  event: ReferralEvent,
+  env: WorkerEnv,
+  ctx: WorkerExecutionContext | undefined,
+  originFetch: typeof fetch,
+): Promise<void> {
+  const task = recordVisit(event, env, originFetch);
+  if (ctx) {
+    ctx.waitUntil(task);
+  } else {
+    await task;
+  }
+}
+
+async function handleCvHostRequest(
+  request: CfRequest,
+  url: URL,
+  env: WorkerEnv,
+  ctx: WorkerExecutionContext | undefined,
+  originFetch: typeof fetch,
+): Promise<Response> {
+  if (url.hostname.toLowerCase() === CV_WWW_HOST) {
+    return new Response(null, {
+      status: 308,
+      headers: {
+        Location: `https://${CV_APEX_HOST}${url.pathname}${url.search}`,
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
+  const radarToggle = url.searchParams.get("radar");
+  if (radarToggle === "off" || radarToggle === "on") {
+    url.searchParams.delete("radar");
+    return buildRadarToggleResponse(url.hostname, radarToggle, url.toString());
+  }
+
+  const clean = normalizePathname(url.pathname).toLowerCase();
+
+  if (clean === "/robots.txt") {
+    return new Response(request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n", {
+      status: 200,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
+
+  if (CV_FAVICON_PATHS.has(clean)) {
+    return originFetch(new Request(`${PORTFOLIO_ORIGIN}${clean}`, { method: request.method }));
+  }
+
+  if (clean === "/") {
+    const targetPath = resolveCvGeoRedirectPath(request.cf?.country);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: `https://${CV_APEX_HOST}${targetPath}${url.search}`,
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Vary: "CF-IPCountry",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
+  const variant = clean in CV_HOST_VARIANTS ? CV_HOST_VARIANTS[clean] : undefined;
+  if (!variant) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: `https://${CV_APEX_HOST}/`,
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { Allow: "GET, HEAD" },
+    });
+  }
+
+  const upstreamRes = await originFetch(
+    new Request(`${PORTFOLIO_ORIGIN}${variant.upstreamPath}`, {
+      method: request.method,
+      headers: { [CV_PROXY_HEADER]: CV_APEX_HOST },
+    }),
+  );
+
+  if (!upstreamRes.ok) {
+    return new Response("Upstream Resume Unavailable", {
+      status: 502,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  const cookies = request.headers.get("cookie") ?? "";
+  const isSelfIgnored = cookies.includes(RADAR_IGNORE_COOKIE);
+  if (request.method === "GET" && !isSelfIgnored && !isPrefetchRequest(request.headers)) {
+    const event = buildEvent(request, "resume_pdf", new Date(), variant.trackedPath);
+    await scheduleVisit(event, env, ctx, originFetch);
+  }
+
+  const headers = new Headers({
+    "Content-Type": "application/pdf",
+    "Content-Disposition": `inline; filename="${variant.downloadFilename}"`,
+    "Cache-Control": "public, max-age=300, must-revalidate",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  });
+  for (const passHeader of ["Content-Length", "ETag", "Last-Modified"]) {
+    const val = upstreamRes.headers.get(passHeader);
+    if (val) headers.set(passHeader, val);
+  }
+
+  return new Response(request.method === "HEAD" ? null : upstreamRes.body, {
+    status: 200,
+    headers,
+  });
+}
+
 export default {
   async fetch(
     request: CfRequest,
@@ -363,6 +550,10 @@ export default {
     originFetch: typeof fetch = fetch,
   ): Promise<Response> {
     const url = new URL(request.url);
+
+    if (isCvHost(url.hostname)) {
+      return handleCvHostRequest(request, url, env, ctx, originFetch);
+    }
 
     // Route `/__radar*` to the Zero-Trust OTP Dashboard & Management API
     if (url.pathname === "/__radar" || url.pathname.startsWith("/__radar/")) {
@@ -375,23 +566,16 @@ export default {
       url.searchParams.delete("radar");
       const referer = request.headers.get("referer");
       const redirectTarget = referer && referer.includes("/__radar") ? new URL("/__radar", url.origin).toString() : url.toString();
-      const domainAttr = cookieDomainAttr(url.hostname);
-      const cookie =
-        radarToggle === "off"
-          ? `${RADAR_IGNORE_COOKIE}; Max-Age=31536000; Path=/${domainAttr}; HttpOnly; SameSite=Lax; Secure`
-          : `__cf_radar_ignore=; Max-Age=0; Path=/${domainAttr}; HttpOnly; SameSite=Lax; Secure`;
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: redirectTarget,
-          "Cache-Control": "no-store",
-          "Set-Cookie": cookie,
-        },
-      });
+      return buildRadarToggleResponse(url.hostname, radarToggle, redirectTarget);
     }
 
     const matched = resolveChannel(url.pathname);
     if (!matched) {
+      return originFetch(request);
+    }
+
+    // Cross-zone proxy requests from duypham.cv are already logged under duypham.cv/vn or duypham.cv/remote
+    if (matched.channel === "resume_pdf" && request.headers.get(CV_PROXY_HEADER) === CV_APEX_HOST) {
       return originFetch(request);
     }
 
@@ -402,12 +586,7 @@ export default {
     // Track real GET page/PDF visits unless opted out via `__cf_radar_ignore=1`.
     if (request.method === "GET" && !isSelfIgnored && !isPrefetchRequest(request.headers) && !isRedirectLanding) {
       const event = buildEvent(request, matched.channel);
-      const task = recordVisit(event, env, originFetch);
-      if (ctx) {
-        ctx.waitUntil(task);
-      } else {
-        await task;
-      }
+      await scheduleVisit(event, env, ctx, originFetch);
     }
 
     if (matched.isShortLink) {

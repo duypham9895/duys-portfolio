@@ -4,10 +4,12 @@ import worker, {
   computeVisitorId,
   countryFlag,
   formatLocationField,
+  isCvHost,
   isKnownBot,
   isPrefetchRequest,
   normalizePathname,
   resolveChannel,
+  resolveCvGeoRedirectPath,
   summarizeClient,
   summarizeLanguage,
   type CfRequest,
@@ -481,5 +483,206 @@ describe("referral tracker worker", () => {
       env,
     );
     expect(afterLockRes.status).toBe(401);
+  });
+
+  it("identifies duypham.cv hosts and resolves geo redirect targets", () => {
+    expect(isCvHost("duypham.cv")).toBe(true);
+    expect(isCvHost("WWW.DUYPHAM.CV")).toBe(true);
+    expect(isCvHost("www.duypham.me")).toBe(false);
+
+    expect(resolveCvGeoRedirectPath("VN")).toBe("/vn");
+    expect(resolveCvGeoRedirectPath("vn")).toBe("/vn");
+    expect(resolveCvGeoRedirectPath(null)).toBe("/vn");
+    expect(resolveCvGeoRedirectPath(undefined)).toBe("/vn");
+    expect(resolveCvGeoRedirectPath("US")).toBe("/remote");
+    expect(resolveCvGeoRedirectPath("SG")).toBe("/remote");
+    expect(resolveCvGeoRedirectPath("DE")).toBe("/remote");
+  });
+
+  it("redirects www.duypham.cv to apex with 308 and geo-routes duypham.cv root with 302", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    const wwwRes = await worker.fetch(new Request("https://www.duypham.cv/remote?from=li") as CfRequest);
+    expect(wwwRes.status).toBe(308);
+    expect(wwwRes.headers.get("Location")).toBe("https://duypham.cv/remote?from=li");
+    expect(wwwRes.headers.get("Cache-Control")).toBe("public, max-age=3600");
+
+    const vnRootRes = await worker.fetch(
+      Object.assign(new Request("https://duypham.cv/"), { cf: { country: "VN" } }) as CfRequest,
+    );
+    expect(vnRootRes.status).toBe(302);
+    expect(vnRootRes.headers.get("Location")).toBe("https://duypham.cv/vn");
+    expect(vnRootRes.headers.get("Cache-Control")).toContain("no-store");
+    expect(vnRootRes.headers.get("Vary")).toBe("CF-IPCountry");
+
+    const usRootRes = await worker.fetch(
+      Object.assign(new Request("https://duypham.cv/?from=yc"), { cf: { country: "US" } }) as CfRequest,
+    );
+    expect(usRootRes.status).toBe(302);
+    expect(usRootRes.headers.get("Location")).toBe("https://duypham.cv/remote?from=yc");
+
+    const missingGeoRes = await worker.fetch(new Request("https://duypham.cv/") as CfRequest);
+    expect(missingGeoRes.status).toBe(302);
+    expect(missingGeoRes.headers.get("Location")).toBe("https://duypham.cv/vn");
+
+    expect(logSpy).not.toHaveBeenCalled();
+    logSpy.mockRestore();
+  });
+
+  it("proxies duypham.cv/vn and /remote PDFs with custom filenames and logs trackedPath", async () => {
+    const tasks: Promise<unknown>[] = [];
+    const ctx: WorkerExecutionContext = { waitUntil: (p) => tasks.push(p) };
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    const originFetch = vi.fn().mockImplementation(async (req: Request) => {
+      expect(req.headers.get("x-cv-proxy")).toBe("duypham.cv");
+      return new Response("PDF_BYTES", {
+        status: 200,
+        headers: {
+          "content-type": "application/pdf",
+          "content-length": "9",
+          etag: '"v1"',
+        },
+      });
+    });
+
+    const vnRes = await worker.fetch(
+      new Request("https://duypham.cv/VN/?from=topcv", {
+        headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0.0.0" },
+      }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+    );
+    expect(vnRes.status).toBe(200);
+    expect(vnRes.headers.get("Content-Disposition")).toBe('inline; filename="Duy-Pham-Product-Manager-CV.pdf"');
+    expect(vnRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    expect(await vnRes.text()).toBe("PDF_BYTES");
+    expect(originFetch.mock.calls[0][0].url).toBe("https://www.duypham.me/resume.pdf");
+
+    const remoteRes = await worker.fetch(
+      new Request("https://duypham.cv/remote", {
+        headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0" },
+      }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+    );
+    expect(remoteRes.status).toBe(200);
+    expect(remoteRes.headers.get("Content-Disposition")).toBe(
+      'inline; filename="Duy-Pham-Product-Manager-CV-Remote.pdf"',
+    );
+    expect(originFetch.mock.calls[1][0].url).toBe("https://www.duypham.me/resume-remote.pdf");
+
+    await Promise.all(tasks);
+    expect(logSpy).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(logSpy.mock.calls[0][0] as string)).toMatchObject({
+      channel: "resume_pdf",
+      path: "duypham.cv/vn",
+      query: "?from=topcv",
+    });
+    expect(JSON.parse(logSpy.mock.calls[1][0] as string)).toMatchObject({
+      channel: "resume_pdf",
+      path: "duypham.cv/remote",
+    });
+    logSpy.mockRestore();
+  });
+
+  it("handles HEAD, 405, 502 upstream errors, proxy dedup, robots, favicon, unknown paths, and radar cookie on duypham.cv", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    // HEAD /vn -> 200, null body, 0 logs
+    const headOrigin = vi.fn().mockResolvedValue(
+      new Response(null, { status: 200, headers: { "content-type": "application/pdf", "content-length": "123" } }),
+    );
+    const headRes = await worker.fetch(
+      new Request("https://duypham.cv/vn", { method: "HEAD" }) as CfRequest,
+      {},
+      undefined,
+      headOrigin,
+    );
+    expect(headRes.status).toBe(200);
+    expect(headRes.body).toBeNull();
+    expect(headRes.headers.get("Content-Length")).toBe("123");
+
+    // POST /vn -> 405
+    const postRes = await worker.fetch(new Request("https://duypham.cv/vn", { method: "POST" }) as CfRequest);
+    expect(postRes.status).toBe(405);
+    expect(postRes.headers.get("Allow")).toBe("GET, HEAD");
+
+    // Upstream 500 -> 502 with Cache-Control: no-store
+    const failOrigin = vi.fn().mockResolvedValue(new Response("err", { status: 500 }));
+    const errRes = await worker.fetch(
+      new Request("https://duypham.cv/vn") as CfRequest,
+      {},
+      undefined,
+      failOrigin,
+    );
+    expect(errRes.status).toBe(502);
+    expect(errRes.headers.get("Cache-Control")).toBe("no-store");
+
+    // Cross-zone proxy dedup on duypham.me
+    const meOrigin = vi.fn().mockResolvedValue(new Response("PDF", { status: 200 }));
+    const dedupRes = await worker.fetch(
+      new Request("https://www.duypham.me/resume.pdf", {
+        headers: {
+          "x-cv-proxy": "duypham.cv",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0.0.0",
+        },
+      }) as CfRequest,
+      {},
+      undefined,
+      meOrigin,
+    );
+    expect(dedupRes.status).toBe(200);
+
+    // /robots.txt
+    const robotsRes = await worker.fetch(new Request("https://duypham.cv/robots.txt") as CfRequest);
+    expect(robotsRes.status).toBe(200);
+    expect(await robotsRes.text()).toBe("User-agent: *\nDisallow: /\n");
+
+    // /favicon.svg proxied from portfolio
+    const favOrigin = vi.fn().mockResolvedValue(new Response("<svg/>", { status: 200 }));
+    const favRes = await worker.fetch(
+      new Request("https://duypham.cv/favicon.svg") as CfRequest,
+      {},
+      undefined,
+      favOrigin,
+    );
+    expect(favRes.status).toBe(200);
+    expect(favOrigin.mock.calls[0][0].url).toBe("https://www.duypham.me/favicon.svg");
+
+    // /__radar and unknown paths redirect to https://duypham.cv/
+    const radarRes = await worker.fetch(new Request("https://duypham.cv/__radar") as CfRequest);
+    expect(radarRes.status).toBe(302);
+    expect(radarRes.headers.get("Location")).toBe("https://duypham.cv/");
+
+    const unknownRes = await worker.fetch(new Request("https://duypham.cv/unknown") as CfRequest);
+    expect(unknownRes.status).toBe(302);
+    expect(unknownRes.headers.get("Location")).toBe("https://duypham.cv/");
+
+    // ?radar=off sets .duypham.cv cookie and skips logging on subsequent GET
+    const offRes = await worker.fetch(new Request("https://duypham.cv/vn?radar=off") as CfRequest);
+    expect(offRes.status).toBe(302);
+    expect(offRes.headers.get("Location")).toBe("https://duypham.cv/vn");
+    expect(offRes.headers.get("Set-Cookie")).toContain("__cf_radar_ignore=1");
+    expect(offRes.headers.get("Set-Cookie")).toContain("Domain=.duypham.cv");
+
+    const okOrigin = vi.fn().mockResolvedValue(new Response("PDF", { status: 200 }));
+    const ignoredRes = await worker.fetch(
+      new Request("https://duypham.cv/vn", {
+        headers: {
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0.0.0",
+          cookie: "__cf_radar_ignore=1",
+        },
+      }) as CfRequest,
+      {},
+      undefined,
+      okOrigin,
+    );
+    expect(ignoredRes.status).toBe(200);
+
+    expect(logSpy).not.toHaveBeenCalled();
+    logSpy.mockRestore();
   });
 });
