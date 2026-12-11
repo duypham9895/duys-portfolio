@@ -69,6 +69,6 @@ export const personal: Personal = {
     { title: "Telegram", url: "https://t.me/phamanhduy", icon: "telegram" },
     { title: "Zalo", url: "https://zalo.me/0963769049", icon: "zalo" },
   ],
-  resumeUrl: "/resume.pdf",
-  remoteResumeUrl: "/resume-remote.pdf",
+  resumeUrl: "https://duypham.cv/vn",
+  remoteResumeUrl: "https://duypham.cv/remote",
 };
