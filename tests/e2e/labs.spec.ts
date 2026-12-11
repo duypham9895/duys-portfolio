@@ -60,6 +60,18 @@ test.describe("Labs page", () => {
   test("has no banned or private copy", async ({ page }) => {
     await expectNoBannedCopy(page);
   });
+
+  test("footer resume links point to duypham.cv/vn and /remote", async ({ page }) => {
+    const vnLink = page.locator("footer").getByRole("link", { name: /^Resume · VN\/SEA \(PDF\)$/ });
+    await expect(vnLink).toHaveAttribute("href", "https://duypham.cv/vn");
+    await expect(vnLink).toHaveAttribute("target", "_blank");
+    await expect(vnLink).toHaveAttribute("rel", "noopener");
+
+    const remoteLink = page.locator("footer").getByRole("link", { name: /^Resume · Remote\/EOR \(PDF\)$/ });
+    await expect(remoteLink).toHaveAttribute("href", "https://duypham.cv/remote");
+    await expect(remoteLink).toHaveAttribute("target", "_blank");
+    await expect(remoteLink).toHaveAttribute("rel", "noopener");
+  });
 });
 
 test.describe("Labs without JavaScript", () => {

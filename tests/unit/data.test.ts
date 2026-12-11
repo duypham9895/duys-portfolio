@@ -59,9 +59,9 @@ describe("personal data", () => {
     });
   });
 
-  it("points to both default and remote resume PDFs", () => {
-    expect(personal.resumeUrl).toBe("/resume.pdf");
-    expect(personal.remoteResumeUrl).toBe("/resume-remote.pdf");
+  it("points to both VN/SEA and Remote EOR resume URLs on duypham.cv", () => {
+    expect(personal.resumeUrl).toBe("https://duypham.cv/vn");
+    expect(personal.remoteResumeUrl).toBe("https://duypham.cv/remote");
   });
 });
 

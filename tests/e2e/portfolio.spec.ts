@@ -142,7 +142,7 @@ test.describe("Portfolio page", () => {
       }
     });
 
-    test("both /resume.pdf and /resume-remote.pdf are directly visible in hero and footer and served as PDFs", async ({
+    test("resume buttons in hero and footer point to duypham.cv/vn and /remote while upstream PDFs stay live", async ({
       page,
       request,
     }) => {
@@ -150,16 +150,18 @@ test.describe("Portfolio page", () => {
       await expect(vnSeaLinks).toHaveCount(2);
       for (const link of await vnSeaLinks.all()) {
         await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", "/resume.pdf");
+        await expect(link).toHaveAttribute("href", "https://duypham.cv/vn");
         await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", "noopener");
       }
 
       const remoteLinks = page.getByRole("link", { name: /^Resume · Remote\/EOR \(PDF\)$/ });
       await expect(remoteLinks).toHaveCount(2);
       for (const link of await remoteLinks.all()) {
         await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", "/resume-remote.pdf");
+        await expect(link).toHaveAttribute("href", "https://duypham.cv/remote");
         await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", "noopener");
       }
 
       for (const pdfPath of ["/resume.pdf", "/resume-remote.pdf"]) {
