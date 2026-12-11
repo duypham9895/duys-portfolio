@@ -51,6 +51,15 @@ export interface WorkerExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
 }
 
+export interface EdgeCacheLike {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+}
+
+function getDefaultEdgeCache(): EdgeCacheLike | null {
+  return (globalThis as { readonly caches?: { readonly default?: EdgeCacheLike } }).caches?.default ?? null;
+}
+
 export interface ReferralEvent {
   readonly type: "referral_hit";
   readonly channel: TrackedChannel;
@@ -428,12 +437,30 @@ async function scheduleVisit(
   }
 }
 
+async function putEdgeCache(
+  edgeCache: EdgeCacheLike,
+  cacheKey: Request,
+  response: Response,
+  ctx: WorkerExecutionContext | undefined,
+): Promise<void> {
+  const cloned = response.clone();
+  const task = edgeCache
+    .put(cacheKey, cloned)
+    .catch((err) => console.error("Edge cache put failed:", err));
+  if (ctx) {
+    ctx.waitUntil(task);
+  } else {
+    await task;
+  }
+}
+
 async function handleCvHostRequest(
   request: CfRequest,
   url: URL,
   env: WorkerEnv,
   ctx: WorkerExecutionContext | undefined,
   originFetch: typeof fetch,
+  edgeCache: EdgeCacheLike | null,
 ): Promise<Response> {
   if (url.hostname.toLowerCase() === CV_WWW_HOST) {
     return new Response(null, {
@@ -464,7 +491,26 @@ async function handleCvHostRequest(
   }
 
   if (CV_FAVICON_PATHS.has(clean)) {
-    return originFetch(new Request(`${PORTFOLIO_ORIGIN}${clean}`, { method: request.method }));
+    const canCache = request.method === "GET" || request.method === "HEAD";
+    const cacheKey = new Request(`https://${CV_APEX_HOST}${clean}`, { method: "GET" });
+    if (canCache && edgeCache) {
+      const cached = await edgeCache.match(cacheKey).catch(() => undefined);
+      if (cached) {
+        return new Response(request.method === "HEAD" ? null : cached.body, {
+          status: cached.status,
+          headers: new Headers(cached.headers),
+        });
+      }
+    }
+    const favRes = await originFetch(new Request(`${PORTFOLIO_ORIGIN}${clean}`, { method: request.method }));
+    if (request.method === "GET" && favRes.status === 200 && edgeCache) {
+      const headers = new Headers(favRes.headers);
+      headers.set("Cache-Control", "public, max-age=86400, s-maxage=86400");
+      const cachedRes = new Response(favRes.body, { status: 200, headers });
+      await putEdgeCache(edgeCache, cacheKey, cachedRes, ctx);
+      return cachedRes;
+    }
+    return favRes;
   }
 
   if (clean === "/") {
@@ -499,6 +545,26 @@ async function handleCvHostRequest(
     });
   }
 
+  const cacheKey = new Request(`https://${CV_APEX_HOST}${clean}`, { method: "GET" });
+  const cached = edgeCache ? await edgeCache.match(cacheKey).catch(() => undefined) : undefined;
+
+  const cookies = request.headers.get("cookie") ?? "";
+  const isSelfIgnored = cookies.includes(RADAR_IGNORE_COOKIE);
+  const shouldTrack = request.method === "GET" && !isSelfIgnored && !isPrefetchRequest(request.headers);
+
+  if (cached) {
+    if (shouldTrack) {
+      const event = buildEvent(request, "resume_pdf", new Date(), variant.trackedPath);
+      await scheduleVisit(event, env, ctx, originFetch);
+    }
+    const hitHeaders = new Headers(cached.headers);
+    hitHeaders.set("X-CV-Cache", "HIT");
+    return new Response(request.method === "HEAD" ? null : cached.body, {
+      status: 200,
+      headers: hitHeaders,
+    });
+  }
+
   const upstreamRes = await originFetch(
     new Request(`${PORTFOLIO_ORIGIN}${variant.upstreamPath}`, {
       method: request.method,
@@ -516,9 +582,7 @@ async function handleCvHostRequest(
     });
   }
 
-  const cookies = request.headers.get("cookie") ?? "";
-  const isSelfIgnored = cookies.includes(RADAR_IGNORE_COOKIE);
-  if (request.method === "GET" && !isSelfIgnored && !isPrefetchRequest(request.headers)) {
+  if (shouldTrack) {
     const event = buildEvent(request, "resume_pdf", new Date(), variant.trackedPath);
     await scheduleVisit(event, env, ctx, originFetch);
   }
@@ -526,20 +590,27 @@ async function handleCvHostRequest(
   const headers = new Headers({
     "Content-Type": "application/pdf",
     "Content-Disposition": `inline; filename="${variant.downloadFilename}"`,
-    "Cache-Control": "public, max-age=300, must-revalidate",
+    "Cache-Control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=86400",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, nofollow",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-CV-Cache": "MISS",
   });
   for (const passHeader of ["Content-Length", "ETag", "Last-Modified"]) {
     const val = upstreamRes.headers.get(passHeader);
     if (val) headers.set(passHeader, val);
   }
 
-  return new Response(request.method === "HEAD" ? null : upstreamRes.body, {
+  const response = new Response(request.method === "HEAD" ? null : upstreamRes.body, {
     status: 200,
     headers,
   });
+
+  if (request.method === "GET" && edgeCache) {
+    await putEdgeCache(edgeCache, cacheKey, response, ctx);
+  }
+
+  return response;
 }
 
 export default {
@@ -548,11 +619,12 @@ export default {
     env: WorkerEnv = {},
     ctx?: WorkerExecutionContext,
     originFetch: typeof fetch = fetch,
+    edgeCache: EdgeCacheLike | null = getDefaultEdgeCache(),
   ): Promise<Response> {
     const url = new URL(request.url);
 
     if (isCvHost(url.hostname)) {
-      return handleCvHostRequest(request, url, env, ctx, originFetch);
+      return handleCvHostRequest(request, url, env, ctx, originFetch, edgeCache);
     }
 
     // Route `/__radar*` to the Zero-Trust OTP Dashboard & Management API
