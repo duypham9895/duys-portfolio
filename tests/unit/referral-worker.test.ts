@@ -14,6 +14,7 @@ import worker, {
   summarizeLanguage,
   type CfRequest,
   type D1DatabaseLike,
+  type EdgeCacheLike,
   type WorkerExecutionContext,
 } from "../../workers/referral-tracker/index";
 
@@ -683,6 +684,138 @@ describe("referral tracker worker", () => {
     expect(ignoredRes.status).toBe(200);
 
     expect(logSpy).not.toHaveBeenCalled();
+    logSpy.mockRestore();
+  });
+
+  it("caches duypham.cv PDFs and favicons at the edge while preserving Radar logging on cache hits", async () => {
+    const store = new Map<string, { status: number; headers: [string, string][]; body: ArrayBuffer }>();
+    const edgeCache: EdgeCacheLike = {
+      match: async (req) => {
+        const entry = store.get(req.url);
+        if (!entry) return undefined;
+        return new Response(entry.body.slice(0), {
+          status: entry.status,
+          headers: new Headers(entry.headers),
+        });
+      },
+      put: async (req, res) => {
+        const body = await res.arrayBuffer();
+        store.set(req.url, {
+          status: res.status,
+          headers: [...res.headers.entries()],
+          body,
+        });
+      },
+    };
+
+    const tasks: Promise<unknown>[] = [];
+    const ctx: WorkerExecutionContext = { waitUntil: (p) => tasks.push(p) };
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    const originFetch = vi.fn().mockImplementation(async (req: Request) => {
+      if (req.url.endsWith("/resume.pdf")) {
+        return new Response("PDF_VN_BYTES", {
+          status: 200,
+          headers: { "content-type": "application/pdf", "content-length": "12" },
+        });
+      }
+      if (req.url.endsWith("/favicon.svg")) {
+        return new Response("<svg>icon</svg>", {
+          status: 200,
+          headers: { "content-type": "image/svg+xml" },
+        });
+      }
+      return new Response("err", { status: 500 });
+    });
+
+    const chromeHeaders = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0.0.0" };
+
+    // 1. First GET /vn?from=a -> MISS, fetches upstream once, stores under canonical key, logs query ?from=a
+    const res1 = await worker.fetch(
+      new Request("https://duypham.cv/vn?from=a", { headers: chromeHeaders }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(res1.status).toBe(200);
+    expect(res1.headers.get("X-CV-Cache")).toBe("MISS");
+    expect(await res1.text()).toBe("PDF_VN_BYTES");
+    expect(originFetch).toHaveBeenCalledTimes(1);
+    expect(store.has("https://duypham.cv/vn")).toBe(true);
+
+    // 2. Second GET /VN/?from=b -> HIT, skips upstream, STILL logs query ?from=b
+    const res2 = await worker.fetch(
+      new Request("https://duypham.cv/VN/?from=b", { headers: chromeHeaders }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(res2.status).toBe(200);
+    expect(res2.headers.get("X-CV-Cache")).toBe("HIT");
+    expect(res2.headers.get("Content-Disposition")).toBe('inline; filename="Duy-Pham-Product-Manager-CV.pdf"');
+    expect(await res2.text()).toBe("PDF_VN_BYTES");
+    expect(originFetch).toHaveBeenCalledTimes(1);
+
+    // 3. HEAD /vn -> HIT, null body, 0 extra originFetch, 0 extra logs
+    const headRes = await worker.fetch(
+      new Request("https://duypham.cv/vn", { method: "HEAD", headers: chromeHeaders }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(headRes.status).toBe(200);
+    expect(headRes.headers.get("X-CV-Cache")).toBe("HIT");
+    expect(headRes.body).toBeNull();
+    expect(originFetch).toHaveBeenCalledTimes(1);
+
+    // 4. Upstream 500 on /remote -> 502 and does not populate edgeCache
+    const failRes = await worker.fetch(
+      new Request("https://duypham.cv/remote", { headers: chromeHeaders }) as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(failRes.status).toBe(502);
+    expect(store.has("https://duypham.cv/remote")).toBe(false);
+    expect(originFetch).toHaveBeenCalledTimes(2);
+
+    // 5. GET /favicon.svg caches on first call and hits cache on second call
+    const fav1 = await worker.fetch(
+      new Request("https://duypham.cv/favicon.svg") as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(fav1.status).toBe(200);
+    expect(await fav1.text()).toBe("<svg>icon</svg>");
+    expect(originFetch).toHaveBeenCalledTimes(3);
+
+    const fav2 = await worker.fetch(
+      new Request("https://duypham.cv/favicon.svg") as CfRequest,
+      {},
+      ctx,
+      originFetch,
+      edgeCache,
+    );
+    await Promise.all(tasks.splice(0));
+    expect(fav2.status).toBe(200);
+    expect(await fav2.text()).toBe("<svg>icon</svg>");
+    expect(originFetch).toHaveBeenCalledTimes(3);
+
+    // Exactly 2 Radar logs from the 2 human GET /vn hits
+    expect(logSpy).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(logSpy.mock.calls[0][0] as string)).toMatchObject({ path: "duypham.cv/vn", query: "?from=a" });
+    expect(JSON.parse(logSpy.mock.calls[1][0] as string)).toMatchObject({ path: "duypham.cv/vn", query: "?from=b" });
     logSpy.mockRestore();
   });
 });
