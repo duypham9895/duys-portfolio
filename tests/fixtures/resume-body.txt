@@ -25,7 +25,7 @@ B2B SaaS · FinTech & Invoice Automation
 Enterprise ERP Integrations: Translated retail client requirements into SAP & Oracle integration specs, maintained API contracts, and shipped a serverless Purchase Order service (~75% test coverage, ~30 partner templates).
 Production Deep Learning OCR: Trained and deployed Computer Vision OCR models for VAT invoice extraction (YOLO, Faster R-CNN, CRNN, VietOCR).
 Selected Live Builds
-Where Money Sleeps (wheremoneysleeps.duyslab.icu): Interactive explainer tracing Vietnamese card payments through card schemes, interbank settlement, and double-entry bank ledgers (Cloudflare).
+Where Money Sleeps (wheremoneysleeps.com): Interactive explainer tracing Vietnamese card payments through card schemes, interbank settlement, and double-entry bank ledgers (Cloudflare).
 Haven & EVoyage (duypham.me/labs): Verified charity tracker pairing AI context summaries with Cloudflare D1 (Haven) and Vietnam EV route/charging planner (EVoyage), built and shipped with Claude Code.
 Skills
 Product: PRD Writing, User Stories, Acceptance Criteria, Backlog Prioritization, Staged Rollouts, UAT Governance, Support-led Discovery, Stakeholder Management, Compliance & Risk
