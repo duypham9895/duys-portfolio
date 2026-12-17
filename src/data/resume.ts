@@ -103,8 +103,8 @@ export const resume: ResumeCopy = {
   builds: [
     {
       name: "Where Money Sleeps",
-      urlLabel: "wheremoneysleeps.duyslab.icu",
-      href: "https://wheremoneysleeps.duyslab.icu/",
+      urlLabel: "wheremoneysleeps.com",
+      href: "https://wheremoneysleeps.com/",
       summary:
         "Interactive explainer tracing Vietnamese card payments through card schemes, interbank settlement, and double-entry bank ledgers (Cloudflare).",
     },

@@ -24,7 +24,7 @@ export const labs: readonly LabProject[] = [
     status: "Live",
     type: "Financial explainer",
     tags: ["Fintech", "Accounting", "Cloudflare"],
-    liveUrl: "https://wheremoneysleeps.duyslab.icu/",
+    liveUrl: "https://wheremoneysleeps.com/",
     githubUrl: "https://github.com/duypham9895/where-money-sleeps",
     updatedAt: "2026-11-12",
     accent: "#ebb553",
